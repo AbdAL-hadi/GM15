@@ -2,7 +2,8 @@ import { useMemo, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { items, priceText } from './catalog'
+import { priceText } from './catalog'
+import { useCatalog } from './catalogStore'
 import { noteKind, noteTint } from './NoteIcon'
 import type { NoteKind } from './NoteIcon'
 import { useLang } from './i18n'
@@ -29,6 +30,7 @@ function arc(r1: number, r2: number, a0: number, a1: number) {
 }
 
 export default function NotesWheel() {
+  const { items } = useCatalog()
   const { t, to, lang, pick } = useLang()
   const tx = useText()
   const [rot, setRot] = useState(0) // degrees, unbounded so turns take the short way
@@ -40,7 +42,7 @@ export default function NotesWheel() {
   const ring = RING[sel]
 
   const matches = useMemo(() => items.filter(i => (i.kind === 'perfume' || i.kind === 'oil') && i.notes.some(n => noteKind(n) === ring.kind))
-    .map(i => ({ i, hit: i.notes.filter(n => noteKind(n) === ring.kind) })), [ring.kind])
+    .map(i => ({ i, hit: i.notes.filter(n => noteKind(n) === ring.kind) })), [ring.kind, items])
   const f = focus < 0 ? Math.floor((matches.length - 1) / 2) : Math.min(focus, Math.max(0, matches.length - 1))
   const cur = matches[f]
 
@@ -109,7 +111,7 @@ export default function NotesWheel() {
         <Link to={to(`/p/${cur.i.slug}`)} className="t-orbit-name">{tx.name(cur.i)} <span dir="ltr">{cur.i.latin}</span></Link>
         <p dir="ltr" className="t-orbit-price">{priceText(cur.i)}</p>
         <h4>{t('inThis')}</h4>
-        <div className="t-orbit-notes">{cur.hit.map(n => <NoteTile key={n} name={n} size="sm" />)}</div>
+        <div className="t-orbit-notes">{cur.hit.map(n => <NoteTile key={n} name={n} englishName={cur.i.scentNotes?.find(note => note.ar === n)?.en} size="sm" />)}</div>
         <AccordBars slug={cur.i.slug} compact />
       </div>
       <button aria-label={t('next')} disabled={f >= matches.length - 1} onClick={() => setFocus(f + 1)}><Next size={20} /></button>

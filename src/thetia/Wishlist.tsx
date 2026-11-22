@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
-import { getItem } from './catalog'
+import { useCatalog } from './catalogStore'
 import type { Item } from './catalog'
 import { useWish } from './bag'
 import { useLang } from './i18n'
 import { ProductCard } from './ui'
 
 export default function Wishlist() {
+  const { getItem } = useCatalog()
   const { slugs } = useWish()
   const { t, to } = useLang()
   const list = slugs.map(getItem).filter(Boolean) as Item[]

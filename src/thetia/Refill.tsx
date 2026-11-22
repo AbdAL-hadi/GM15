@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, Ref } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Play } from 'lucide-react'
-import { accords, getItem, money, perfumes } from './catalog'
+import { accords, money } from './catalog'
+import { useCatalog } from './catalogStore'
 import type { Accord, Item } from './catalog'
 import { useBag } from './bag'
 import { useLang } from './i18n'
@@ -89,12 +90,15 @@ function Dispenser({ item, active, onPick }: { item: Item; active: boolean; onPi
 /* ---------- page ---------- */
 
 export default function Refill() {
-  const { t } = useLang()
+  const { getItem, perfumes } = useCatalog()
+  const { t, lang } = useLang()
   const [params] = useSearchParams()
-  const first = getItem(params.get('scent') ?? '')?.slug ?? perfumes[0].slug
+  const first = getItem(params.get('scent') ?? '')?.slug ?? perfumes[0]?.slug ?? ''
   const [a, setA] = useState(first)
   const [b, setB] = useState<string | null>(null)
   const builder = useRef<HTMLElement>(null)
+  const validA = perfumes.some(p => p.slug === a)
+  const validB = b && perfumes.some(p => p.slug === b)
 
   const pick = (slug: string) => {
     if (slug === a) return
@@ -110,8 +114,9 @@ export default function Refill() {
       <div className="t-wall" role="group" aria-label={t('wallLabel')}>
         <ul>{perfumes.map(p => <Dispenser key={p.slug} item={p} active={p.slug === a || p.slug === b} onPick={() => pick(p.slug)} />)}</ul>
       </div>
+      {!perfumes.length && <p className="t-empty">{lang === 'ar' ? 'لا توجد عطور منشورة لبار التعبئة حاليًا.' : 'No published perfumes are available for the refill bar.'}</p>}
     </section>
-    <Builder ref={builder} a={a} b={b} setA={setA} setB={setB} />
+    {perfumes.length > 0 && <Builder ref={builder} a={validA ? a : perfumes[0].slug} b={validB ? b : null} setA={setA} setB={setB} />}
     <ReturnBottle />
     <Film />
   </>
@@ -130,6 +135,7 @@ function blendAccords(a: Item, b: Item | null, ratio: number): [Accord, number][
 
 interface BuilderProps { a: string; b: string | null; setA: (s: string) => void; setB: (s: string | null) => void; ref?: Ref<HTMLElement> }
 function Builder({ a, b, setA, setB, ref }: BuilderProps) {
+  const { getItem, perfumes } = useCatalog()
   const { t, pick: pk } = useLang()
   const tx = useText()
   const { add, setOpen } = useBag()
@@ -243,8 +249,10 @@ function Builder({ a, b, setA, setB, ref }: BuilderProps) {
 /* ---------- bring your bottle back ---------- */
 
 function ReturnBottle() {
+  const { getItem, perfumes } = useCatalog()
   const { t } = useLang()
-  const sample = getItem('jawa')!
+  const sample = getItem('jawa') ?? perfumes[0]
+  if (!sample) return null
   return <section className="t-section t-return">
     <h2 className="t-h2">{t('returnTitle')}</h2>
     <p className="t-lead">{t('returnLead')}</p>
@@ -259,6 +267,7 @@ function ReturnBottle() {
 /* ---------- behind the scenes (placeholder until the real film arrives) ---------- */
 
 export function Film() {
+  const { perfumes } = useCatalog()
   const { t } = useLang()
   return <section className="t-section t-film">
     <h2 className="t-h2">{t('filmTitle')}</h2>

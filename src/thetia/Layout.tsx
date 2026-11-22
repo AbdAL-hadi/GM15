@@ -1,24 +1,31 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Heart, Instagram, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
-import { LOGO, brand, getItem, money } from './catalog'
+import { LOGO, brand, money } from './catalog'
+import { useCatalog } from './catalogStore'
+import { catalogSource } from './catalogApi'
+import { useInventory } from './inventoryStore'
+import { lineStockIssue } from './bagRules'
 import { BagProvider, WishProvider, useBag, useWish } from './bag'
 import { useLang } from './i18n'
 import { useText } from './ui'
 import './thetia.css'
 
 function Drawer() {
-  const { lines, remove, open, setOpen } = useBag()
+  const { getItem } = useCatalog()
+  const { lines, remove, updateQty, open, setOpen } = useBag()
+  const inventory = useInventory()
   const { t } = useLang()
   const tx = useText()
-  const total = lines.reduce((s, l) => s + l.price * l.qty, 0)
+  const total = lines.reduce((s, l) => s + (l.unavailable ? 0 : l.price * l.qty), 0)
   if (!open) return null
   return <div className="t-drawer-wrap" onClick={() => setOpen(false)}>
     <aside className="t-drawer" role="dialog" aria-label={t('bag')} onClick={e => e.stopPropagation()}>
       <header><h2>{t('bag')}</h2><button aria-label={t('close')} onClick={() => setOpen(false)}><X size={20} /></button></header>
       {lines.length === 0 ? <p className="t-muted">{t('bagEmpty')}</p> : <ul>{lines.map((l, i) => {
         const it = getItem(l.slug)
-        return <li key={i}><img src={it?.image} alt="" /><div><b>{l.title ?? (it ? tx.name(it) : l.slug)}</b>{l.detail && <span>{l.detail}</span>}<span dir="ltr">{l.size} · {l.qty} × {money(l.price)}</span></div><button className="t-link" onClick={() => remove(i)}>{t('remove')}</button></li>
+        const stockIssue = lineStockIssue(l, lines, inventory)
+        return <li key={i}>{it?.image ? <img src={it.image} alt="" /> : <span className="t-bag-image-empty" aria-hidden="true" />}<div><b>{l.title ?? (it ? tx.name(it) : l.slug)}</b>{l.detail && <span>{l.detail}</span>}<span dir="ltr">{l.size} · {l.qty} × {money(l.price)}</span>{l.unavailable && <span role="alert" className="t-bag-alert">{document.documentElement.lang === 'en' ? 'This option is no longer available. Remove it from the bag.' : 'هذا الخيار لم يعد متاحًا. أزله من السلة.'}</span>}{stockIssue && <span role="alert" className="t-bag-alert">{stockIssue === 'out' ? document.documentElement.lang === 'en' ? 'Currently unavailable. Remove this item.' : 'غير متوفر حاليًا. أزل هذا الخيار.' : document.documentElement.lang === 'en' ? 'Bag quantity exceeds current stock. Reduce it.' : 'كمية السلة تتجاوز المخزون الحالي. قلّل الكمية.'}</span>}{l.priceChanged && !l.unavailable && <span role="status" className="t-bag-alert">{document.documentElement.lang === 'en' ? 'Price changed; total uses the current price.' : 'تغيّر السعر؛ المجموع محسوب بالسعر الحالي.'}</span>}<div className="t-bag-qty"><button type="button" aria-label={document.documentElement.lang === 'en' ? 'Decrease quantity' : 'تقليل الكمية'} disabled={l.qty <= 1} onClick={() => updateQty(i, l.qty - 1)}>−</button><output>{l.qty}</output><button type="button" aria-label={document.documentElement.lang === 'en' ? 'Increase quantity' : 'زيادة الكمية'} disabled={l.qty >= 99 || !!stockIssue} onClick={() => updateQty(i, l.qty + 1)}>+</button></div></div><button className="t-link" onClick={() => remove(i)}>{t('remove')}</button></li>
       })}</ul>}
       <footer><span>{t('total')}</span><b dir="ltr">{money(total)}</b></footer>
       <p className="t-muted t-small">{t('checkoutOff')}</p>
@@ -62,11 +69,12 @@ function Shell() {
   const [menu, setMenu] = useState(false)
   const { pathname } = useLocation()
   const { lang, dir, t, to } = useLang()
+  const catalog = useCatalog()
   useEffect(() => { setMenu(false); window.scrollTo(0, 0) }, [pathname])
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = dir; document.title = lang === 'en' ? 'THETIA · Perfumes' : 'THETIA · عطور' }, [lang, dir])
   return <div className={`t-site is-${lang}`} dir={dir} lang={lang}>
     <Header menu={menu} setMenu={setMenu} />
-    <main className="t-main"><Outlet /></main>
+    <main className="t-main">{catalog.status === 'loading' ? <p className="t-section" role="status">{t('loading')}</p> : catalog.status === 'error' && !catalog.stale ? <section className="t-section" role="alert"><p>{lang === 'en' ? 'Could not load products from the server.' : 'تعذّر تحميل المنتجات من الخادم.'}</p><button className="t-btn" type="button" onClick={() => void catalog.retry()}>{lang === 'en' ? 'Retry' : 'إعادة المحاولة'}</button></section> : <>{catalog.stale && <p className="t-section" role="alert">{lang === 'en' ? 'Showing previously loaded products. Data may be outdated.' : 'تُعرض بيانات سبق تحميلها وقد تكون قديمة.'} <button type="button" onClick={() => void catalog.retry()}>{lang === 'en' ? 'Retry' : 'إعادة المحاولة'}</button></p>}{catalogSource === 'api' && catalog.status === 'ready' && catalog.items.length === 0 && <p className="t-section" role="status">{lang === 'en' ? 'No published products are available on the server yet.' : 'لا توجد منتجات منشورة على الخادم بعد.'}</p>}<Outlet /></>}</main>
     <footer className="t-footer">
       <img src={LOGO} alt="THETIA" className="t-footer-logo" />
       <p className="t-footer-made">{t('madeIn')}</p>

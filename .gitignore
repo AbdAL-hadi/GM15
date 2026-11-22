@@ -4,6 +4,9 @@ dist/
 .vite/
 *.log
 .npm-cache/
+.env
+.env.*
+!.env.example
 
 # reference videos (local only)
 videos/

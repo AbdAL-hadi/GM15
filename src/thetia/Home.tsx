@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { bestSellers, getItem, items, kinds, perfumes, priceText } from './catalog'
+import { bestSellers, kinds, priceText } from './catalog'
+import { useCatalog } from './catalogStore'
 import type { Family, Item } from './catalog'
 import { useLang } from './i18n'
 import { AccordBars, ProductCard, useText } from './ui'
@@ -41,13 +42,17 @@ export default function Home() {
 
 /* Best sellers from the live homepage, one at a time, changing every 12 seconds. */
 function BestSellerHero() {
+  const { getItem, items } = useCatalog()
   const { t, to, dir } = useLang()
   const tx = useText()
-  const slides = useMemo(() => bestSellers.map(getItem).filter(Boolean) as Item[], [])
+  const slides = useMemo(() => {
+    const selected = bestSellers.map(getItem).filter(Boolean) as Item[]
+    return selected.length ? selected : items.filter(item => item.kind === 'perfume').slice(0, 4)
+  }, [getItem, items])
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
   useEffect(() => {
-    if (paused) return
+    if (paused || !slides.length) return
     const id = setTimeout(() => setI(n => (n + 1) % slides.length), SLIDE_MS)
     return () => clearTimeout(id)
   }, [i, paused, slides.length])
@@ -56,6 +61,8 @@ function BestSellerHero() {
   const go = (d: number) => setI(n => (n + d + slides.length) % slides.length)
   const Back = dir === 'rtl' ? ChevronRight : ChevronLeft
   const Fwd = dir === 'rtl' ? ChevronLeft : ChevronRight
+
+  if (!slides.length) return null
 
   return <section className="t-hero" aria-roledescription="carousel" aria-label={t('bestSeller')} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
     <h1 className="t-sr">THETIA</h1>
@@ -80,17 +87,19 @@ function BestSellerHero() {
 }
 
 function Categories() {
+  const { getItem, items } = useCatalog()
   const { t, to } = useLang()
   const tx = useText()
   const cover: Record<string, string> = { perfume: 'jawa', oil: 'vanilla-oil', cream: 'body-lotion', package: 'oil-package', hoodie: 'black-hoodie' }
-  return <section className="t-cats" aria-label={t('sections')}>{kinds.map(k =>
-    <Link key={k.id} to={to(`/shop?kind=${k.id}`)} className="t-cat"><span><img src={getItem(cover[k.id])?.image} alt="" loading="lazy" /></span>{tx.kind(k.id)}</Link>)}
+  return <section className="t-cats" aria-label={t('sections')}>{kinds.filter(k => items.some(i => i.kind === k.id)).map(k =>
+    <Link key={k.id} to={to(`/shop?kind=${k.id}`)} className="t-cat"><span><img src={(getItem(cover[k.id]) ?? items.find(i => i.kind === k.id))?.image} alt="" loading="lazy" /></span>{tx.kind(k.id)}</Link>)}
   </section>
 }
 
 const filters: (Family | 'all')[] = ['all', 'floral', 'citrus', 'sweet', 'vanilla', 'oud', 'fresh', 'spicy']
 
 function Collection() {
+  const { items, perfumes } = useCatalog()
   const { t, to } = useLang()
   const tx = useText()
   const [f, setF] = useState<Family | 'all'>('all')

@@ -13,14 +13,17 @@ export type Shape = 'tall' | 'squat' | 'roll'
 export interface Size { label: string; price: number }
 export interface Item {
   slug: string; name: string; latin: string; kind: Kind; image: string
-  tagline?: string; description: string
+  nameEn?: string; descriptionEn?: string
+  variants?: import('./variants').Variant[]; gallery?: import('./variants').ProductPhoto[]
+  tagline?: string; taglineAr?: string; storyAr?: string; storyEn?: string; description: string
+  scentNotes?: import('./scentContent').ScentNote[]
   pyramid?: { top: string[]; heart: string[]; base: string[] }
   notes: string[]
   for: For[]; families: Family[]
   sizes: Size[]; was?: number
-  shape: Shape; liquid: string
+  shape: Shape | null; liquid: string | null
   /** 1 = soft, 3 = strong. Used by the quiz. */
-  strength: 1 | 2 | 3
+  strength: 1 | 2 | 3 | null
   time: ('day' | 'night')[]
 }
 
@@ -128,8 +131,8 @@ export const familyLabel: Record<Family, string> = {
 export const forLabel: Record<For, string> = { women: 'المرأة', men: 'الرجال', unisex: 'للجنسين' }
 
 export const getItem = (slug: string) => items.find(i => i.slug === slug)
-export const money = (n: number) => `₪${n}`
-export const priceText = (i: Item) => i.sizes.length > 1 ? `${money(i.sizes[0].price)} – ${money(i.sizes[i.sizes.length - 1].price)}` : money(i.sizes[0].price)
+export const money = (n: number) => `₪${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n)}`
+export const priceText = (i: Item) => { const prices = i.sizes.map(s => s.price).sort((a, b) => a - b); return prices.length ? prices[0] === prices[prices.length - 1] ? money(prices[0]) : `${money(prices[0])} – ${money(prices[prices.length - 1])}` : '—' }
 export const perfumes = items.filter(i => i.kind === 'perfume')
 
 /* ---------- English copy (written by hand from the live Arabic and English pages) ---------- */

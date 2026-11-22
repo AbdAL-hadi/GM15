@@ -3,7 +3,7 @@ import type { ReactElement } from 'react'
 export type NoteKind = 'citrus' | 'flower' | 'vanilla' | 'wood' | 'spice' | 'musk' | 'fruit' | 'sweet' | 'leaf' | 'coffee'
 
 const rules: [NoteKind, RegExp][] = [
-  ['citrus', /ليمون|برتقال|برغموت|جريب|ماندرين|يوسفي|حمضيات/],
+  ['citrus', /ليمون|برتقال|برغموت|جريب فروت|ماندرين|يوسفي|حمضيات/],
   ['flower', /ورد|ياسمين|توبيروز|غاردينيا|زهر|بنفسج|لافندر|جيرانيوم|فاونيا/],
   ['vanilla', /فانيليا|مارشميلو/],
   ['wood', /خشب|أرز|صندل|عود|تنوب|فتيفير|باتشولي|كشمير|ستيراكس|لابدانوم|أمبروكسان|راتنج/],

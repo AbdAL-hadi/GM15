@@ -40,7 +40,7 @@ const dict = {
   wheelTitle: ['عطرك من نوتاته', 'Find a perfume by its notes'],
   wheelLead: ['أدر العجلة إلى النوتة التي تحبها، فتدور إليك العطور التي تحملها.', 'Turn the wheel to a note you love and the perfumes that carry it come round to you.'],
   quizBandTitle: ['دعنا نساعدك في اختيار عطرك', 'Let us help you choose your perfume'],
-  quizBandText: ['أربعة أسئلة قصيرة عن ذوقك، ونقترح لك العطور الأقرب إليك.', 'Four short questions about your taste, then the perfumes closest to it.'],
+  quizBandText: ['أسئلة قصيرة عن ذوقك، ونقترح لك العطور الأقرب إليك.', 'Short questions about your taste, then perfumes closer to it.'],
   start: ['ابدأ الآن', 'Start now'],
 
   // shop
@@ -78,7 +78,7 @@ const dict = {
   priceNote: ['أسعار الأحجام داخل النطاق تقديرية في هذه النسخة.', 'Prices per size inside a range are estimates in this version.'],
   related: ['منتجات ذات صلة', 'You may also like'],
   pyramid: ['هرم العطر', 'Perfume pyramid'],
-  pyramidLead: ['النوتات كما تظهر على بشرتك: العليا أولا، ثم الوسطى، ثم الأساسية التي تبقى.', 'The notes in the order your skin meets them: top first, then middle, then the base that stays.'],
+  pyramidLead: ['النوتات المصنّفة بحسب مرحلتها العطرية.', 'Notes classified by scent stage.'],
   top: ['النوتات العليا', 'Top notes'],
   middle: ['النوتات الوسطى', 'Middle notes'],
   base: ['النوتات الأساسية', 'Base notes'],
@@ -215,7 +215,7 @@ const dict = {
 export type Key = keyof typeof dict
 
 /* Note names, Arabic as written on thetia.shop → English. */
-const noteEn: Record<string, string> = {
+export const legacyNoteEnglish: Record<string, string> = {
   'زعفران': 'Saffron', 'ياسمين': 'Jasmine', 'خشب العنبر': 'Amberwood', 'عنبر': 'Amber', 'راتنج التنوب': 'Fir resin', 'أرز': 'Cedar',
   'مشمش': 'Apricot', 'برقوق': 'Plum', 'جوز الهند': 'Coconut', 'توبيروز': 'Tuberose', 'ورد': 'Rose', 'خشب الصندل': 'Sandalwood',
   'لوز': 'Almond', 'فانيليا': 'Vanilla', 'مسك': 'Musk', 'بودرة أطفال': 'Baby powder', 'سكر بني': 'Brown sugar', 'عسل': 'Honey',
@@ -243,7 +243,7 @@ export function useLang() {
   const to = (path: string) => lang === 'en' ? (path === '/' ? '/en' : `/en${path}`) : path
   /** The same page in the other language. */
   const other = lang === 'en' ? (pathname.replace(/^\/en/, '') || '/') : (pathname === '/' ? '/en' : `/en${pathname}`)
-  const note = (n: string) => lang === 'en' ? (noteEn[n] ?? n) : n
+  const note = (n: string) => lang === 'en' ? (legacyNoteEnglish[n] ?? n) : n
   const pick = <T,>(ar: T, en: T) => lang === 'ar' ? ar : en
   return { lang, dir: lang === 'ar' ? 'rtl' as const : 'ltr' as const, t, to, other, note, pick }
 }

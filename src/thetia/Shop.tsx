@@ -1,11 +1,13 @@
 import { useSearchParams } from 'react-router-dom'
-import { familyLabel, forLabel, items, kinds } from './catalog'
+import { familyLabel, forLabel, kinds } from './catalog'
+import { useCatalog } from './catalogStore'
 import type { Family, For, Kind } from './catalog'
 import { useLang } from './i18n'
 import { ProductCard, useText } from './ui'
 
 export default function Shop() {
-  const { t } = useLang()
+  const { items } = useCatalog()
+  const { t, lang } = useLang()
   const tx = useText()
   const [params, setParams] = useSearchParams()
   const kind = (params.get('kind') as Kind | null) ?? 'all'
@@ -32,6 +34,6 @@ export default function Shop() {
       </div>
     </div>}
     <p className="t-muted t-small t-center">{t('count', { n: list.length })}</p>
-    <div className="t-grid">{list.map(i => <ProductCard key={i.slug} item={i} />)}</div>
+    {list.length ? <div className="t-grid">{list.map(i => <ProductCard key={i.slug} item={i} />)}</div> : <p className="t-empty">{lang === 'ar' ? 'لا توجد منتجات منشورة تطابق هذه الخيارات.' : 'No published products match these filters.'}</p>}
   </section>
 }

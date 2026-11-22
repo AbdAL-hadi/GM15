@@ -1,21 +1,26 @@
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { Heart } from 'lucide-react'
-import { accordInfo, accords, english, story, familyEn, familyLabel, forEn, forLabel, kindEn, kinds, priceText } from './catalog'
+import { accordInfo, accords, english, story, familyEn, familyLabel, forEn, forLabel, kindEn, kinds, money, priceText } from './catalog'
 import type { Accord, Family, For, Item, Kind } from './catalog'
 import { useLang } from './i18n'
 import { useWish } from './bag'
 import { NoteIcon, noteKind, noteTint } from './NoteIcon'
 import { notePhotos } from './notePhotos'
+import { localizedText } from './scentContent'
 
 /** Text for an item in the current language. */
 export function useText() {
   const { lang, note } = useLang()
   const ar = lang === 'ar'
   return {
-    name: (i: Item) => ar ? i.name : english[i.slug]?.name ?? i.latin,
-    desc: (i: Item) => ar ? i.description : english[i.slug]?.description ?? i.description,
-    story: (i: Item) => story[i.slug]?.[ar ? 'ar' : 'en'],
+    name: (i: Item) => localizedText(lang, i.name, i.nameEn ?? english[i.slug]?.name ?? i.latin).text,
+    desc: (i: Item) => localizedText(lang, i.description, i.descriptionEn ?? english[i.slug]?.description ?? '').text,
+    descDir: (i: Item) => localizedText(lang, i.description, i.descriptionEn ?? english[i.slug]?.description ?? '').dir,
+    tagline: (i: Item) => localizedText(lang, i.taglineAr ?? '', i.tagline ?? '').text,
+    taglineDir: (i: Item) => localizedText(lang, i.taglineAr ?? '', i.tagline ?? '').dir,
+    story: (i: Item) => localizedText(lang, i.storyAr ?? story[i.slug]?.ar ?? '', i.storyEn ?? story[i.slug]?.en ?? '').text,
+    storyDir: (i: Item) => localizedText(lang, i.storyAr ?? story[i.slug]?.ar ?? '', i.storyEn ?? story[i.slug]?.en ?? '').dir,
     kind: (k: Kind) => ar ? kinds.find(x => x.id === k)!.label : kindEn[k],
     family: (f: Family) => ar ? familyLabel[f] : familyEn[f],
     who: (f: For) => ar ? forLabel[f] : forEn[f],
@@ -38,15 +43,17 @@ export function AccordBars({ slug, list: given, title, compact = false }: { slug
 }
 
 
-export function NoteTile({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' }) {
-  const { note } = useLang()
+export function NoteTile({ name, englishName, size = 'md' }: { name: string; englishName?: string; size?: 'sm' | 'md' }) {
+  const { note, lang } = useLang()
   const kind = noteKind(name)
   const photo = notePhotos[name]
+  const [failed, setFailed] = useState(false)
+  const showPhoto = !!photo && !failed
   return <figure className={`t-note-tile is-${size}`}>
-    <span className="t-note-pic" style={{ background: photo ? '#fff' : noteTint[kind] }}>
-      {photo ? <img src={photo.src} alt="" loading="lazy" /> : <NoteIcon kind={kind} size={size === 'sm' ? 26 : 38} />}
+    <span className="t-note-pic" style={{ background: showPhoto ? '#fff' : noteTint[kind] }}>
+      {showPhoto ? <img src={photo.src} alt="" loading="lazy" onError={() => setFailed(true)} /> : <NoteIcon kind={kind} size={size === 'sm' ? 26 : 38} />}
     </span>
-    <figcaption>{note(name)}</figcaption>
+    <figcaption dir={lang === 'en' && !englishName && note(name) === name ? 'rtl' : undefined}>{lang === 'en' && englishName?.trim() ? englishName : note(name)}</figcaption>
   </figure>
 }
 
@@ -63,7 +70,9 @@ export function HeartButton({ slug, label }: { slug: string; label: string }) {
 export function ProductCard({ item }: { item: Item }) {
   const { to } = useLang()
   const tx = useText()
-  const sale = item.was ? Math.round((1 - item.sizes[0].price / item.was) * 100) : 0
+  const options = item.variants?.filter(v => v.enabled) ?? []
+  const discounted = options.length === 1 && options[0].compareAt ? options[0] : null
+  const sale = discounted ? Math.round((1 - discounted.price / discounted.compareAt!) * 100) : 0
   return <div className="t-card">
     <Link to={to(`/p/${item.slug}`)} className="t-card-link">
       <span className="t-card-img t-frame">
@@ -72,7 +81,7 @@ export function ProductCard({ item }: { item: Item }) {
       </span>
       <span className="t-card-name">{tx.name(item)}</span>
       <span className="t-card-latin" dir="ltr">{item.latin}</span>
-      <span className="t-card-price" dir="ltr">{item.was && <s>₪{item.was}</s>} {priceText(item)}</span>
+      <span className="t-card-price" dir="ltr">{discounted && <s>{money(discounted.compareAt!)}</s>} {priceText(item)}</span>
     </Link>
     <HeartButton slug={item.slug} label={tx.name(item)} />
   </div>
