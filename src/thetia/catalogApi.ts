@@ -4,7 +4,7 @@ import type { ManagedProduct, ProductStatus } from './catalogStore'
 import { scentNotesToLegacy } from './scentContent'
 import { toSizes, type ProductPhoto, type Variant } from './variants'
 
-export const catalogSource: 'local' | 'api' = import.meta.env.VITE_CATALOG_SOURCE === 'api' ? 'api' : 'local'
+export const catalogSource: 'local' | 'api' = import.meta.env.VITEST ? 'local' : import.meta.env.PROD || import.meta.env.VITE_CATALOG_SOURCE === 'api' ? 'api' : 'local'
 export class CatalogApiError extends Error {
   readonly status: number
   readonly detail: string

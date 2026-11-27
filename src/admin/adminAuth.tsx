@@ -9,7 +9,7 @@ interface AuthContextValue extends AuthState {
   logout: () => Promise<void>
 }
 
-export const apiBase = (import.meta.env.VITE_ADMIN_API_URL || 'http://localhost:3001').replace(/\/$/, '')
+export const apiBase = (import.meta.env.PROD && !import.meta.env.VITEST ? '' : (import.meta.env.VITE_ADMIN_API_URL || 'http://localhost:3001')).replace(/\/$/, '')
 let csrfToken: string | null = null
 const AuthContext = createContext<AuthContextValue | null>(null)
 

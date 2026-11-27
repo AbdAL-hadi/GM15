@@ -14,6 +14,8 @@ import type { AppConfig } from './config/env'
 import type { AdminRequest } from './auth/auth.types'
 import { MONGO_CONNECTION } from './database/database.tokens'
 import type { Connection } from 'mongoose'
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
 
 function csrfValid(request: AdminRequest, origin: string): boolean {
   if (request.headers.origin && request.headers.origin !== origin) return false
@@ -30,6 +32,22 @@ export async function createApp(config: AppConfig): Promise<INestApplication> {
   const app = await NestFactory.create(AppModule.register(config), { logger: false, abortOnError: false })
   app.setGlobalPrefix('api/v1')
   if (config.nodeEnv === 'production') app.getHttpAdapter().getInstance().set('trust proxy', 1)
+  if (config.nodeEnv === 'production') {
+    const webRoot = resolve(process.cwd(), '..', 'dist')
+    const index = resolve(webRoot, 'index.html')
+    if (!existsSync(index)) throw new Error('Frontend build is missing')
+    const server = app.getHttpAdapter().getInstance() as express.Express
+    const staticFiles = express.static(webRoot, { index: false, fallthrough: true })
+    server.use((request: Request, response: Response, next: () => void) => {
+      if (/^\/api\/v1(?:\/|$)/.test(request.path)) return next()
+      staticFiles(request, response, next)
+    })
+    server.use((request: Request, response: Response, next: () => void) => {
+      if (!['GET', 'HEAD'].includes(request.method) || /^\/api\/v1(?:\/|$)/.test(request.path)) return next()
+      if (request.path.includes('.') || !request.accepts('html')) return next()
+      response.sendFile(index)
+    })
+  }
   app.enableCors({ origin: config.frontendOrigin, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], allowedHeaders: ['Content-Type', 'X-CSRF-Token'], credentials: true })
   app.use(express.json({ limit: '256kb' }))
   const connection = app.get<Connection | null>(MONGO_CONNECTION)

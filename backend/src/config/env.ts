@@ -30,6 +30,8 @@ export function parseEnv(source: NodeJS.ProcessEnv): AppConfig {
 
   const mongodbUri = source.MONGODB_URI?.trim() || null
   if (mongodbUri && !/^mongodb(?:\+srv)?:\/\//.test(mongodbUri)) throw new Error('MONGODB_URI must be a MongoDB connection string')
+  if (nodeEnv === 'production' && !mongodbUri) throw new Error('MONGODB_URI is required in production')
+  if (nodeEnv === 'production' && !frontendOrigin.startsWith('https://')) throw new Error('FRONTEND_ORIGIN must use HTTPS in production')
   const sessionSecret = source.SESSION_SECRET?.trim() || null
   if (mongodbUri && (!sessionSecret || sessionSecret.length < 32)) throw new Error('SESSION_SECRET must contain at least 32 characters when MongoDB is configured')
   const rawTtl = source.SESSION_TTL_HOURS?.trim() || '8'

@@ -26,6 +26,8 @@ test('environment defaults and validation never echo a MongoDB URI', () => {
   assert.throws(() => parseEnv({ FRONTEND_ORIGIN: 'https://example.com/path' }), /FRONTEND_ORIGIN/)
   assert.throws(() => parseEnv({ MONGODB_URI: 'secret-password' }), error => error instanceof Error && !error.message.includes('secret-password'))
   assert.throws(() => parseEnv({ MONGODB_URI: 'mongodb://localhost/auth' }), /SESSION_SECRET/)
+  assert.throws(() => parseEnv({ NODE_ENV: 'production', FRONTEND_ORIGIN: 'https://zatia.onrender.com' }), /MONGODB_URI/)
+  assert.throws(() => parseEnv({ NODE_ENV: 'production', FRONTEND_ORIGIN: 'http://localhost:5173', MONGODB_URI: 'mongodb://localhost/auth', SESSION_SECRET: 'test-only-secret-that-is-long-enough-to-be-valid' }), /FRONTEND_ORIGIN/)
 })
 
 test('health works without MongoDB, ready is 503, and closing releases the listener', async () => {
