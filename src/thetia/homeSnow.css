@@ -29,7 +29,7 @@
 }
 
 @media (max-width: 760px) {
-  .t-home-snow-flake:nth-child(n + 9) { display: none; }
+  .t-home-snow-flake:nth-child(n + 11) { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
