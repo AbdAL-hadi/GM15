@@ -48,7 +48,8 @@ function BrandVideoHero() {
   const [playback, setPlayback] = useState<'paused' | 'playing' | 'ended'>('paused')
   const [muted, setMuted] = useState(true)
   const [bannerReady, setBannerReady] = useState(false)
-  const showBanner = playback === 'ended' && bannerReady
+  const [selectedMedia, setSelectedMedia] = useState<'video' | 'image'>('video')
+  const showBanner = selectedMedia === 'image' && bannerReady
 
   useEffect(() => {
     let active = true
@@ -68,15 +69,21 @@ function BrandVideoHero() {
     })
   }, [])
 
-  const togglePlayback = () => {
+  const selectVideo = () => {
     const player = video.current
     if (!player) return
-    if (player.paused || player.ended) {
-      // Native play() restarts ended media only after this explicit action.
-      void player.play().catch(() => {})
-    } else {
-      player.pause()
-    }
+    setSelectedMedia('video')
+    // Native play() resumes a paused video and restarts an ended video.
+    if (player.paused || player.ended) void player.play().catch(() => {})
+  }
+  const selectImage = () => {
+    if (!bannerReady) return
+    video.current?.pause()
+    setSelectedMedia('image')
+  }
+  const togglePlayback = () => {
+    if (video.current?.paused || video.current?.ended) selectVideo()
+    else video.current?.pause()
   }
   const PlaybackIcon = playback === 'ended' ? RotateCcw : playback === 'playing' ? Pause : Play
   const playbackLabel = t(playback === 'ended' ? 'heroVideoReplay' : playback === 'playing' ? 'heroVideoPause' : 'heroVideoPlay')
@@ -91,9 +98,14 @@ function BrandVideoHero() {
       playsInline
       preload="metadata"
       aria-label={t('heroVideo')}
-      onPlaying={() => setPlayback('playing')}
+      aria-hidden={showBanner}
+      onPlaying={event => { if (!event.currentTarget.paused) setPlayback('playing') }}
       onPause={event => { if (!event.currentTarget.ended) setPlayback('paused') }}
-      onEnded={() => setPlayback('ended')}
+      onEnded={event => {
+        if (!event.currentTarget.ended) return
+        setPlayback('ended')
+        setSelectedMedia('image')
+      }}
     />
     <img
       ref={banner}
@@ -105,14 +117,18 @@ function BrandVideoHero() {
       alt={t('heroVideoBanner')}
       aria-hidden={!showBanner}
     />
-    <div className="t-brand-video-controls" role="group" aria-label={t('heroVideoControls')}>
+    <div className="t-brand-media-switch" role="group" aria-label={t('heroMediaControls')}>
+      <button type="button" aria-label={t('heroMediaVideo')} title={t('heroMediaVideo')} aria-pressed={!showBanner} onClick={selectVideo} />
+      <button type="button" aria-label={t('heroMediaImage')} title={t('heroMediaImage')} aria-pressed={showBanner} disabled={!bannerReady} onClick={selectImage} />
+    </div>
+    {!showBanner && <div className="t-brand-video-controls" role="group" aria-label={t('heroVideoControls')}>
       <button type="button" aria-label={playbackLabel} title={playbackLabel} onClick={togglePlayback}>
         <PlaybackIcon size={18} aria-hidden="true" />
       </button>
       {playback !== 'ended' && <button type="button" aria-label={soundLabel} title={soundLabel} onClick={() => setMuted(value => !value)}>
         {muted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
       </button>}
-    </div>
+    </div>}
   </section>
 }
 
