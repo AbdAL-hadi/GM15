@@ -28,6 +28,7 @@ const dict = {
 
   // home
   heroVideo: ['فيديو ذاتية', 'THETIA brand video'],
+  heroVideoBanner: ['ذاتية: نُعبّر عن كل ذات. منتجات ذاتية وهدايا شتوية بجانب كالندر على شكل ندفة ثلج.', 'THETIA: We express every self. THETIA products and winter gifts beside a snowflake calendar.'],
   heroVideoControls: ['التحكم بالفيديو', 'Video controls'],
   heroVideoPlay: ['تشغيل الفيديو', 'Play video'],
   heroVideoPause: ['إيقاف الفيديو مؤقتًا', 'Pause video'],

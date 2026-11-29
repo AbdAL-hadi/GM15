@@ -43,9 +43,22 @@ export default function Home() {
 function BrandVideoHero() {
   const { t } = useLang()
   const video = useRef<HTMLVideoElement>(null)
+  const banner = useRef<HTMLImageElement>(null)
   const attemptedAutoplay = useRef(false)
   const [playback, setPlayback] = useState<'paused' | 'playing' | 'ended'>('paused')
   const [muted, setMuted] = useState(true)
+  const [bannerReady, setBannerReady] = useState(false)
+  const showBanner = playback === 'ended' && bannerReady
+
+  useEffect(() => {
+    let active = true
+    void banner.current?.decode().then(() => {
+      if (active) setBannerReady(true)
+    }).catch(() => {
+      // Leave the final video frame visible if the banner cannot be decoded.
+    })
+    return () => { active = false }
+  }, [])
 
   useEffect(() => {
     if (attemptedAutoplay.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -79,16 +92,26 @@ function BrandVideoHero() {
       preload="metadata"
       aria-label={t('heroVideo')}
       onPlaying={() => setPlayback('playing')}
-      onPause={event => setPlayback(event.currentTarget.ended ? 'ended' : 'paused')}
+      onPause={event => { if (!event.currentTarget.ended) setPlayback('paused') }}
       onEnded={() => setPlayback('ended')}
+    />
+    <img
+      ref={banner}
+      className={showBanner ? 't-brand-video-banner is-visible' : 't-brand-video-banner'}
+      src="/brand/home-cover.png"
+      width={1672}
+      height={941}
+      decoding="async"
+      alt={t('heroVideoBanner')}
+      aria-hidden={!showBanner}
     />
     <div className="t-brand-video-controls" role="group" aria-label={t('heroVideoControls')}>
       <button type="button" aria-label={playbackLabel} title={playbackLabel} onClick={togglePlayback}>
         <PlaybackIcon size={18} aria-hidden="true" />
       </button>
-      <button type="button" aria-label={soundLabel} title={soundLabel} onClick={() => setMuted(value => !value)}>
+      {playback !== 'ended' && <button type="button" aria-label={soundLabel} title={soundLabel} onClick={() => setMuted(value => !value)}>
         {muted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
-      </button>
+      </button>}
     </div>
   </section>
 }

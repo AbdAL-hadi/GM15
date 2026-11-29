@@ -2,7 +2,7 @@
 import { mkdir } from 'node:fs/promises'
 
 const base = process.env.HERO_QA_URL || 'http://127.0.0.1:5174'
-const output = 'verification/screenshots/home-video'
+const output = 'verification/screenshots/home-cover'
 await mkdir(output, { recursive: true })
 
 const browser = await chromium.launch({ channel: 'msedge' })
@@ -18,6 +18,7 @@ try {
     await page.goto(base + path, { waitUntil: 'domcontentloaded' })
     const hero = page.locator('.t-brand-video')
     const video = hero.locator('video')
+    const banner = hero.locator('.t-brand-video-banner')
     const playback = hero.getByRole('button').first()
     const sound = hero.getByRole('button').last()
     const state = () => video.evaluate(player => ({
@@ -34,6 +35,9 @@ try {
     })
     await expect.poll(async () => (await state()).time).toBeGreaterThan(0.15)
     expect(await state()).toMatchObject({ muted: true, loop: false, inline: true })
+    await expect.poll(() => banner.evaluate(image => image.naturalWidth)).toBe(1672)
+    await expect(banner).toHaveCSS('opacity', '0')
+    const initialBox = await hero.boundingBox()
     await expect(playback).toHaveAccessibleName(path === '/' ? 'إيقاف الفيديو مؤقتًا' : 'Pause video')
     await playback.focus()
     await page.keyboard.press('Enter')
@@ -53,8 +57,12 @@ try {
     await expect(playback).toHaveAccessibleName(path === '/' ? 'إعادة المشاهدة' : 'Watch again')
     const lastFrame = await frame()
     expect(lastFrame).not.toBe(firstFrame)
-    await sound.click()
-    await sound.click()
+    await expect(hero.getByRole('button')).toHaveCount(1)
+    await expect(banner).toHaveCSS('opacity', '1')
+    await expect(banner).toHaveCSS('object-fit', 'contain')
+    await expect(banner).toHaveCSS('transition-duration', '0.5s')
+    await expect(banner).toHaveAttribute('aria-hidden', 'false')
+    expect(await hero.boundingBox()).toEqual(initialBox)
     expect(await state()).toMatchObject({ ended: true, paused: true, time: (await state()).duration })
     expect(await frame()).toBe(lastFrame)
     expect(await video.evaluate((current, original) => current === original, originalVideo)).toBe(true)
@@ -68,10 +76,15 @@ try {
     await page.screenshot({ path: output + '/' + width + '-ended.png' })
     await playback.click()
     await expect.poll(async () => (await state()).paused).toBe(false)
+    await expect(banner).toHaveCSS('opacity', '0')
+    await expect(hero.getByRole('button')).toHaveCount(2)
     expect((await state()).time).toBeLessThan(2)
+    await expect.poll(async () => (await state()).ended, { timeout: 15000 }).toBe(true)
+    await expect(banner).toHaveCSS('opacity', '1')
+    expect(await hero.boundingBox()).toEqual(initialBox)
     expect(errors).toEqual([])
     await page.close()
-    console.log(width + ': autoplay, pause/resume, mute, final frame, replay and layout passed')
+    console.log(width + ': banner after natural ending and replay, autoplay, controls and stable layout passed')
   }
 
   for (const reducedMotion of ['reduce', 'no-preference']) {
@@ -97,10 +110,29 @@ try {
     expect(await video.evaluate(player => ({ paused: player.paused, time: player.currentTime }))).toEqual({ paused: true, time: 0 })
     await page.getByRole('button', { name: 'Play video' }).click()
     await expect.poll(() => video.evaluate(player => player.currentTime)).toBeGreaterThan(0)
+    if (reducedMotion === 'reduce') {
+      await video.evaluate(player => { player.currentTime = player.duration - 0.4 })
+      const banner = page.locator('.t-brand-video-banner')
+      await expect(banner).toHaveCSS('opacity', '1')
+      await expect(banner).toHaveCSS('transition-property', 'none')
+    }
     expect(errors).toEqual([])
     await page.close()
     console.log(reducedMotion === 'reduce' ? 'Reduced motion passed' : 'Autoplay rejection passed')
   }
+
+  const failurePage = await browser.newPage({ reducedMotion: 'reduce' })
+  await failurePage.route('**/brand/home-cover.png', route => route.abort())
+  await failurePage.goto(base + '/en', { waitUntil: 'domcontentloaded' })
+  const failureVideo = failurePage.locator('.t-brand-video video')
+  await failurePage.getByRole('button', { name: 'Play video' }).click()
+  await expect.poll(() => failureVideo.evaluate(player => player.currentTime)).toBeGreaterThan(0)
+  await failureVideo.evaluate(player => { player.currentTime = player.duration - 0.4 })
+  await expect(failurePage.getByRole('button', { name: 'Watch again' })).toBeVisible()
+  await expect(failurePage.locator('.t-brand-video-banner')).toHaveCSS('opacity', '0')
+  expect(await failureVideo.evaluate(player => player.ended && player.currentTime === player.duration)).toBe(true)
+  await failurePage.close()
+  console.log('Banner load failure leaves the final video frame visible')
 } finally {
   await browser.close()
 }

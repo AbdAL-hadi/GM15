@@ -12,6 +12,26 @@
   object-fit: contain;
 }
 
+.t-brand-video-banner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.t-brand-video-banner.is-visible {
+  opacity: 1;
+  transition: opacity 500ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-brand-video-banner.is-visible { transition: none; }
+}
+
 .t-brand-video-controls {
   position: absolute;
   z-index: 6;
@@ -19,6 +39,11 @@
   bottom: clamp(6px, 1vw, 16px);
   display: flex;
   gap: 4px;
+}
+
+.t-brand-video-banner.is-visible + .t-brand-video-controls {
+  inset-inline-end: auto;
+  left: clamp(6px, 1vw, 16px);
 }
 
 .t-site .t-brand-video-controls button {
