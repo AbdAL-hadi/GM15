@@ -61,29 +61,9 @@
 .t-card-price{font-size:13px;color:var(--soft)}
 .t-card-price s{color:var(--mute);margin-left:4px}
 
-/* hero (video 1) */
-.t-hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
-.t-hero-slide{position:relative;max-width:1280px;margin:0 auto;min-height:min(78vh,720px);display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:32px;align-items:center;padding:30px 4% 90px}
-.t-hero-giant{position:absolute;inset:auto 0 12% 0;text-align:center;margin:0;font-family:var(--display);font-size:clamp(90px,17vw,250px);letter-spacing:.06em;color:#f2f2f2;line-height:1;white-space:nowrap;pointer-events:none;animation:t-fade 1.4s ease both}
-.t-hero-stage{position:relative;height:min(64vh,580px);display:grid;place-items:center}
-.t-hero-bottle{position:relative;z-index:2;height:78%;aspect-ratio:1;display:grid;place-items:center;animation:t-rise 1.1s cubic-bezier(.2,.7,.2,1) both}
-.t-hero-bottle img{height:100%;width:100%;object-fit:contain;animation:t-float 6s ease-in-out 1.2s infinite}
-.t-hero-copy{position:relative;z-index:4;animation:t-in .9s .3s ease both}
-.t-hero-name{font-family:var(--display);font-weight:400;font-size:clamp(56px,7vw,96px);margin:0;line-height:1.05}
-.t-hero-tag{font-family:var(--display);font-size:13px;letter-spacing:.2em;color:var(--soft);margin:10px 0 18px}
-.t-hero-price{font-size:18px;margin:0 0 26px}
-.t-hero-nav{position:absolute;bottom:26px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:22px}
-.t-dots{display:flex;gap:10px}
-.t-dots button{width:34px;height:3px;background:#e2e2e2;position:relative;overflow:hidden;padding:0}
-.t-dots button[aria-current=true]{background:#000}
-.t-dots button span{position:absolute;inset:0;background:#000;transform-origin:right;animation:t-progress linear forwards}
-.t-dots button[aria-current=true]:has(span){background:#e2e2e2}
-@keyframes t-rise{from{opacity:0;transform:translateY(40px) scale(.94)}to{opacity:1;transform:none}}
-@keyframes t-float{50%{transform:translateY(-10px)}}
 @keyframes t-drift{from{translate:0 0}to{translate:0 -10px}}
 @keyframes t-fade{from{opacity:0}to{opacity:1}}
 @keyframes t-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@keyframes t-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 
 /* categories row, like the live homepage */
 .t-cats{max-width:1240px;margin:0 auto;padding:56px 4% 0;display:grid;grid-template-columns:repeat(5,1fr);gap:20px;text-align:center;font-size:15px}
@@ -213,12 +193,6 @@
   .t-nav a{padding:12px 0;border-bottom:1px solid var(--line)}
   .t-section{padding:48px 16px 16px}
   .t-grid{grid-template-columns:repeat(2,1fr);gap:28px 14px}
-  .t-hero-slide{grid-template-columns:1fr;min-height:0;padding:10px 16px 80px;text-align:center;gap:20px}
-  .t-hero-stage{grid-row:1;height:46vh}
-  .t-hero-copy{grid-row:2}
-  .t-hero-accords{grid-row:3;max-width:360px;justify-self:center;width:100%}
-  .t-hero-name{font-size:54px}
-  .t-hero-giant{bottom:auto;top:24%}
       .t-cats{grid-template-columns:repeat(4,1fr);gap:10px;font-size:13px;padding:36px 16px 0}
   .t-orbit{--R:300px;height:210px;margin-bottom:-80px}
   .t-orbit-item{width:160px;height:160px;margin-left:-80px}
@@ -233,7 +207,6 @@
 }
 
 /* ---------- round 3 ---------- */
-.t-hero-accords{position:relative;z-index:4;animation:t-in .9s .5s ease both}
 
 /* main accords: bars widest first, like perfume reference sites */
 .t-accords{margin:0 0 26px}
@@ -285,7 +258,7 @@
 .t-lang{font-size:13px;border:1px solid var(--line);padding:5px 10px;border-radius:999px}
 .t-lang:hover{border-color:#000}
 .t-lang-mobile{display:none}
-.is-en .t-hero-name,.is-en .t-pdp-info h1{letter-spacing:.01em}
+.is-en .t-pdp-info h1{letter-spacing:.01em}
 
 /* wheel enhancements */
 .t-dial-wrap{cursor:grab;touch-action:none;border-radius:50%;user-select:none;-webkit-user-select:none}
@@ -306,7 +279,6 @@
 @keyframes t-slide-r{from{transform:translateX(100%)}}
 [dir=ltr] .t-results{text-align:left}
 [dir=ltr] .t-result-price{text-align:left}
-[dir=ltr] .t-dots button span{transform-origin:left}
 [dir=ltr] .t-bag span{left:auto;right:-10px}
 [dir=ltr] .t-card-price s{margin-left:0;margin-right:4px}
 
@@ -321,16 +293,6 @@
 /* ---------- round 4 ---------- */
 .t-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* hero slides sit on top of each other and cross-fade, so nothing reloads on a change */
-.t-hero-track{display:grid}
-.t-hero-track > .t-hero-slide{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s}
-.t-hero-track > .t-hero-slide.is-on{opacity:1;visibility:visible;transition:opacity .9s ease}
-.t-hero-slide .t-hero-giant,.t-hero-slide .t-hero-bottle,.t-hero-slide .t-hero-copy,.t-hero-slide .t-hero-accords{animation:none}
-.t-hero-slide .t-hero-bottle img{animation:none}
-.t-hero-slide .t-hero-bottle{transform:translateY(24px) scale(.96);transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
-.t-hero-slide.is-on .t-hero-bottle{transform:none}
-.t-hero-slide .t-hero-copy{transform:translateY(14px);transition:transform .9s .15s ease}
-.t-hero-slide.is-on .t-hero-copy{transform:none}
 
 /* warm light behind every product, in a loose organic shape, with a soft cast shadow */
 .t-glow{position:relative;isolation:isolate}
@@ -348,7 +310,6 @@
 .t-float-note span img{width:100%;height:100%;object-fit:cover}
 @media (max-width:760px){.t-float-note span{width:42px;height:42px}}
 
-.t-hero-giant{font-size:min(clamp(90px,17vw,250px),calc(150vw / var(--len,4)))}
 
 .t-pdp-stage > .t-pdp-hint{position:absolute}
 
@@ -541,10 +502,6 @@
   .t-nav-extra{display:block}
 }
 @media (max-width:980px){
-  .t-hero-slide{grid-template-columns:1fr;min-height:0;padding:16px 24px 84px;text-align:center;gap:18px}
-  .t-hero-stage{grid-row:1;height:44vh;min-height:280px}
-  .t-hero-copy{grid-row:2}
-  .t-hero-accords{grid-row:3;max-width:380px;justify-self:center;width:100%}
   .t-cats{grid-template-columns:repeat(5,1fr);gap:12px}
   .t-chapter{grid-template-columns:auto 1fr}
   .t-chapter-img{grid-column:1/-1;order:0!important;max-width:360px;justify-self:center;width:100%}
@@ -570,14 +527,13 @@
 @media (max-width:420px){
   .t-orbit-item{width:124px;height:124px;margin-left:-62px}
   .t-orbit{height:170px;margin-bottom:-60px}
-  .t-hero-name{font-size:44px}
   .t-grid{gap:24px 10px}
   .t-card-name{font-size:14px}
   .t-orbit-info{gap:10px}
   .t-orbit-detail{min-width:0}
 }
 @media (min-width:1600px){
-  .t-section,.t-hero-slide,.t-pdp,.t-crumbs,.t-contact{max-width:1440px}
+  .t-section,.t-pdp,.t-crumbs,.t-contact{max-width:1440px}
 }
 
 .t-map-fallback{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:20px;color:#333;

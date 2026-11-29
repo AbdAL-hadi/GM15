@@ -1,22 +1,22 @@
-import { useEffect, useMemo, useState } from 'react'
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { bestSellers, kinds, priceText } from './catalog'
+import { Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
+import { kinds } from './catalog'
 import { useCatalog } from './catalogStore'
-import type { Family, Item } from './catalog'
+import type { Family } from './catalog'
 import { useLang } from './i18n'
-import { AccordBars, ProductCard, useText } from './ui'
+import { ProductCard, useText } from './ui'
 import NotesWheel from './NotesWheel'
 import { Film } from './Refill'
 import { InstagramStrip, MadeInPalestine } from './Story'
-
-const SLIDE_MS = 7000
+import HomeSnow from './HomeSnow'
+import './homeHero.css'
 
 export default function Home() {
   const { t, to } = useLang()
   return <>
-    <BestSellerHero />
+    <HomeSnow />
+    <BrandVideoHero />
     <Categories />
     <Collection />
     <section className="t-section t-wheel-section">
@@ -40,48 +40,55 @@ export default function Home() {
   </>
 }
 
-/* Best sellers from the live homepage, one at a time, changing every 12 seconds. */
-function BestSellerHero() {
-  const { getItem, items } = useCatalog()
-  const { t, to, dir } = useLang()
-  const tx = useText()
-  const slides = useMemo(() => {
-    const selected = bestSellers.map(getItem).filter(Boolean) as Item[]
-    return selected.length ? selected : items.filter(item => item.kind === 'perfume').slice(0, 4)
-  }, [getItem, items])
-  const [i, setI] = useState(0)
-  const [paused, setPaused] = useState(false)
+function BrandVideoHero() {
+  const { t } = useLang()
+  const video = useRef<HTMLVideoElement>(null)
+  const attemptedAutoplay = useRef(false)
+  const [playback, setPlayback] = useState<'paused' | 'playing' | 'ended'>('paused')
+  const [muted, setMuted] = useState(true)
+
   useEffect(() => {
-    if (paused || !slides.length) return
-    const id = setTimeout(() => setI(n => (n + 1) % slides.length), SLIDE_MS)
-    return () => clearTimeout(id)
-  }, [i, paused, slides.length])
-  // Load every slide's photo up front so a change never waits on the network.
-  useEffect(() => { slides.forEach(s => { const im = new Image(); im.src = s.image }) }, [slides])
-  const go = (d: number) => setI(n => (n + d + slides.length) % slides.length)
-  const Back = dir === 'rtl' ? ChevronRight : ChevronLeft
-  const Fwd = dir === 'rtl' ? ChevronLeft : ChevronRight
+    if (attemptedAutoplay.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    attemptedAutoplay.current = true
+    void video.current?.play().catch(() => {
+      // The play button remains available when the browser blocks autoplay.
+    })
+  }, [])
 
-  if (!slides.length) return null
-
-  return <section className="t-hero" aria-roledescription="carousel" aria-label={t('bestSeller')} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-    <h1 className="t-sr">THETIA</h1>
-    <div className="t-hero-track">{slides.map((item, k) => <div key={item.slug} className={`t-hero-slide${k === i ? ' is-on' : ''}`} aria-hidden={k !== i} aria-live={k === i ? 'polite' : undefined}>
-      <p className="t-hero-giant" aria-hidden="true" dir="ltr" style={{ '--len': item.latin.length } as CSSProperties}>{item.latin}</p>
-      <div className="t-hero-copy">
-        <p className="t-eyebrow">{t('bestSeller')}</p>
-        <h2 className="t-hero-name">{tx.name(item)}</h2>
-        {item.tagline && <p className="t-hero-tag" dir="ltr">{item.tagline}</p>}
-        <p className="t-hero-price" dir="ltr">{priceText(item)}</p>
-        <Link to={to(`/p/${item.slug}`)} className="t-btn" tabIndex={k === i ? 0 : -1}>{t('discover')}</Link>
-      </div>
-      <div className="t-hero-stage"><div className="t-hero-bottle t-glow"><img src={item.image} alt={tx.name(item)} /></div></div>
-      <div className="t-hero-accords">{k === i && <AccordBars slug={item.slug} />}</div>
-    </div>)}</div>
-    <div className="t-hero-nav">
-      <button aria-label={t('prev')} onClick={() => go(-1)}><Back size={22} /></button>
-      <div className="t-dots">{slides.map((s, k) => <button key={s.slug} aria-label={tx.name(s)} aria-current={k === i} onClick={() => setI(k)}>{k === i && !paused && <span style={{ animationDuration: `${SLIDE_MS}ms` }} />}</button>)}</div>
-      <button aria-label={t('next')} onClick={() => go(1)}><Fwd size={22} /></button>
+  const togglePlayback = () => {
+    const player = video.current
+    if (!player) return
+    if (player.paused || player.ended) {
+      // Native play() restarts ended media only after this explicit action.
+      void player.play().catch(() => {})
+    } else {
+      player.pause()
+    }
+  }
+  const PlaybackIcon = playback === 'ended' ? RotateCcw : playback === 'playing' ? Pause : Play
+  const playbackLabel = t(playback === 'ended' ? 'heroVideoReplay' : playback === 'playing' ? 'heroVideoPause' : 'heroVideoPlay')
+  const soundLabel = t(muted ? 'heroVideoUnmute' : 'heroVideoMute')
+  return <section className="t-brand-video" aria-label={t('heroVideo')}>
+    <video
+      ref={video}
+      src="/brand/frontv.mp4"
+      width={640}
+      height={360}
+      muted={muted}
+      playsInline
+      preload="metadata"
+      aria-label={t('heroVideo')}
+      onPlaying={() => setPlayback('playing')}
+      onPause={event => setPlayback(event.currentTarget.ended ? 'ended' : 'paused')}
+      onEnded={() => setPlayback('ended')}
+    />
+    <div className="t-brand-video-controls" role="group" aria-label={t('heroVideoControls')}>
+      <button type="button" aria-label={playbackLabel} title={playbackLabel} onClick={togglePlayback}>
+        <PlaybackIcon size={18} aria-hidden="true" />
+      </button>
+      <button type="button" aria-label={soundLabel} title={soundLabel} onClick={() => setMuted(value => !value)}>
+        {muted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
+      </button>
     </div>
   </section>
 }

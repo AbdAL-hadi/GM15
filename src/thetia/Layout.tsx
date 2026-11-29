@@ -10,6 +10,9 @@ import { BagProvider, WishProvider, useBag, useWish } from './bag'
 import { useLang } from './i18n'
 import { useText } from './ui'
 import './thetia.css'
+import './footerDecorations.css'
+
+const showChristmasFooter = true
 
 function Drawer() {
   const { getItem } = useCatalog()
@@ -75,13 +78,17 @@ function Shell() {
   return <div className={`t-site is-${lang}`} dir={dir} lang={lang}>
     <Header menu={menu} setMenu={setMenu} />
     <main className="t-main">{catalog.status === 'loading' ? <p className="t-section" role="status">{t('loading')}</p> : catalog.status === 'error' && !catalog.stale ? <section className="t-section" role="alert"><p>{lang === 'en' ? 'Could not load products from the server.' : 'تعذّر تحميل المنتجات من الخادم.'}</p><button className="t-btn" type="button" onClick={() => void catalog.retry()}>{lang === 'en' ? 'Retry' : 'إعادة المحاولة'}</button></section> : <>{catalog.stale && <p className="t-section" role="alert">{lang === 'en' ? 'Showing previously loaded products. Data may be outdated.' : 'تُعرض بيانات سبق تحميلها وقد تكون قديمة.'} <button type="button" onClick={() => void catalog.retry()}>{lang === 'en' ? 'Retry' : 'إعادة المحاولة'}</button></p>}{catalogSource === 'api' && catalog.status === 'ready' && catalog.items.length === 0 && <p className="t-section" role="status">{lang === 'en' ? 'No published products are available on the server yet.' : 'لا توجد منتجات منشورة على الخادم بعد.'}</p>}<Outlet /></>}</main>
-    <footer className="t-footer">
+    <footer className={showChristmasFooter ? 't-footer t-footer-christmas' : 't-footer'}>
       <img src={LOGO} alt="THETIA" className="t-footer-logo" />
       <p className="t-footer-made">{t('madeIn')}</p>
       <p>{t('thanks')}</p>
       <nav><Link to={to('/shop')}>{t('shop')}</Link><Link to={to('/notes')}>{t('wheel')}</Link><Link to={to('/choose')}>{t('choose')}</Link><Link to={to('/refill')}>{t('refillBar')}</Link><Link to={to('/wishlist')}>{t('wishlist')}</Link><Link to={to('/story')}>{t('story')}</Link><Link to={to('/contact')}>{t('contact')}</Link><Link to={to('/account')}>{t('account')}</Link></nav>
       <a className="t-footer-ig" href={brand.instagram.url} target="_blank" rel="noreferrer"><Instagram size={16} /> <bdi dir="ltr">{brand.instagram.handle}</bdi></a>
       <p className="t-muted" dir="ltr">{brand.emails[0]} · {brand.phone}</p>
+      {showChristmasFooter && <div className="t-footer-decorations" aria-hidden="true">
+        <img className="t-footer-bears" src="/seasonal/polar-bears.png" alt="" width={1254} height={1254} loading="lazy" />
+        <img className="t-footer-tree" src="/seasonal/tree.png" alt="" width={1024} height={1536} loading="lazy" />
+      </div>}
     </footer>
     <Drawer />
   </div>

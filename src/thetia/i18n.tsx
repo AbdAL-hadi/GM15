@@ -27,6 +27,13 @@ const dict = {
   loading: ['لحظة…', 'One moment…'],
 
   // home
+  heroVideo: ['فيديو ذاتية', 'THETIA brand video'],
+  heroVideoControls: ['التحكم بالفيديو', 'Video controls'],
+  heroVideoPlay: ['تشغيل الفيديو', 'Play video'],
+  heroVideoPause: ['إيقاف الفيديو مؤقتًا', 'Pause video'],
+  heroVideoReplay: ['إعادة المشاهدة', 'Watch again'],
+  heroVideoUnmute: ['تشغيل الصوت', 'Unmute video'],
+  heroVideoMute: ['كتم الصوت', 'Mute video'],
   bestSeller: ['الأكثر مبيعا', 'Best seller'],
   discover: ['اكتشف العطر', 'Discover it'],
   prev: ['السابق', 'Previous'],

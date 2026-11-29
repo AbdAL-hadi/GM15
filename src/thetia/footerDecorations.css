@@ -1,0 +1,56 @@
+.t-footer-christmas {
+  --bears-width: clamp(116px, 16vw, 232px);
+  --tree-width: clamp(98px, 14.5vw, 200px);
+  --decor-inset: clamp(16px, 2vw, 28px);
+  position: relative;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: calc(var(--tree-width) * 1.5 + 16px);
+  padding-inline: calc(max(var(--bears-width), var(--tree-width)) + var(--decor-inset) + 12px);
+}
+
+.t-footer-christmas nav {
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: clamp(12px, 1.35vw, 22px);
+  row-gap: 8px;
+}
+
+.t-footer-christmas > p { text-align: center; }
+.t-footer-christmas > .t-muted { overflow-wrap: anywhere; }
+
+.t-footer-decorations {
+  position: absolute;
+  bottom: 8px;
+  left: var(--decor-inset);
+  right: var(--decor-inset);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  direction: ltr;
+  pointer-events: none;
+}
+
+.t-footer-decorations img {
+  height: auto;
+  object-fit: contain;
+}
+
+.t-footer-bears { width: var(--bears-width); }
+.t-footer-tree { width: var(--tree-width); }
+
+@media (max-width: 760px) {
+  .t-footer-christmas {
+    --bears-width: clamp(88px, 28vw, 150px);
+    --tree-width: clamp(76px, 24vw, 126px);
+    min-height: 0;
+    padding-inline: var(--decor-inset);
+    padding-bottom: 8px;
+  }
+
+  .t-footer-decorations {
+    position: static;
+    width: 100%;
+    margin-top: 2px;
+  }
+}
