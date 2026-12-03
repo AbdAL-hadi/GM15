@@ -2,12 +2,12 @@
 import { mkdir } from 'node:fs/promises'
 
 const base = process.env.HERO_QA_URL || 'http://127.0.0.1:5174'
-const output = 'verification/screenshots/home-media'
+const output = process.env.HERO_QA_OUTPUT || 'verification/screenshots/home-wide'
 await mkdir(output, { recursive: true })
 
 const browser = await chromium.launch({ channel: 'msedge' })
 try {
-  for (const [width, height, path] of [[1440, 900, '/'], [390, 844, '/en']]) {
+  await Promise.all([[1366, 768, '/'], [1440, 900, '/en'], [1920, 1080, '/'], [390, 844, '/en']].map(async ([width, height, path]) => {
     const page = await browser.newPage({ viewport: { width, height } })
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
@@ -39,9 +39,20 @@ try {
     })
     await expect.poll(async () => (await state()).time).toBeGreaterThan(0.15)
     expect(await state()).toMatchObject({ muted: true, loop: false, inline: true })
-    await expect.poll(() => banner.evaluate(image => image.naturalWidth)).toBe(1672)
+    await expect.poll(() => banner.evaluate(image => image.naturalWidth)).toBe(1774)
     await expect(banner).toHaveCSS('opacity', '0')
     const initialBox = await hero.boundingBox()
+    const header = page.locator('.t-header')
+    const headerBox = await header.boundingBox()
+    const olives = header.locator('.t-header-olives img')
+    expect(initialBox.x).toBe(0)
+    expect(initialBox.width).toBe(width)
+    expect(initialBox.y).toBeCloseTo(headerBox.height, 0)
+    if (width > 760) expect(initialBox.y + initialBox.height).toBeCloseTo(height, 0)
+    else expect(initialBox.height).toBeCloseTo(width / 2, 0)
+    await expect(header).toHaveCSS('position', 'sticky')
+    await expect(olives).toHaveCount(2)
+    for (const olive of await olives.all()) await expect.poll(() => olive.evaluate(image => image.naturalWidth)).toBe(1774)
     const switchBox = await modeSwitch.boundingBox()
     const controlsBox = await controls.boundingBox()
     expect(switchBox.x + switchBox.width).toBeLessThan(controlsBox.x)
@@ -85,7 +96,7 @@ try {
     expect(lastFrame).not.toBe(firstFrame)
     await expect(controls).toHaveCount(0)
     await expect(banner).toHaveCSS('opacity', '1')
-    await expect(banner).toHaveCSS('object-fit', 'contain')
+    await expect(banner).toHaveCSS('object-fit', width > 760 ? 'cover' : 'contain')
     await expect(banner).toHaveCSS('transition-duration', '0.5s')
     await expect(banner).toHaveAttribute('aria-hidden', 'false')
     expect(await hero.boundingBox()).toEqual(initialBox)
@@ -98,7 +109,7 @@ try {
       const { width, height } = player.getBoundingClientRect()
       return { ratio: width / height, naturalRatio: player.videoWidth / player.videoHeight, overflow: globalThis.document.documentElement.scrollWidth > globalThis.innerWidth }
     })
-    expect(dimensions.ratio).toBeCloseTo(dimensions.naturalRatio, 2)
+    expect(dimensions.naturalRatio).toBeCloseTo(16 / 9, 2)
     expect(dimensions.overflow).toBe(false)
     await page.screenshot({ path: output + '/' + width + '-ended.png' })
     await videoChoice.click()
@@ -110,10 +121,32 @@ try {
     await expect.poll(async () => (await state()).ended, { timeout: 15000 }).toBe(true)
     await expect(banner).toHaveCSS('opacity', '1')
     expect(await hero.boundingBox()).toEqual(initialBox)
+    const oliveBox = await olives.first().boundingBox()
+    await page.evaluate(() => globalThis.scrollTo(0, globalThis.innerHeight + 100))
+    await expect.poll(() => page.evaluate(() => globalThis.scrollY)).toBeGreaterThan(0)
+    expect(await header.boundingBox()).toEqual(headerBox)
+    expect(await olives.first().boundingBox()).toEqual(oliveBox)
+    await page.screenshot({ path: output + '/' + width + '-sticky.png' })
+    await header.locator('button.t-bag').click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.getByRole('dialog').getByRole('button').first().click()
+    if (width === 390) {
+      const menu = header.locator('.t-burger')
+      await menu.click()
+      await expect(menu).toHaveAttribute('aria-expanded', 'true')
+      await expect(header.locator('nav')).toBeVisible()
+      await header.locator('.t-lang-mobile').click()
+      await expect(page).toHaveURL(base + '/')
+      await expect(menu).toHaveAttribute('aria-expanded', 'false')
+      await menu.click()
+    }
+    await header.locator('nav a[href$="/shop"]').click()
+    await expect(page).toHaveURL(base + (path === '/en' && width !== 390 ? '/en/shop' : '/shop'))
+    await expect(olives).toHaveCount(0)
     expect(errors).toEqual([])
     await page.close()
-    console.log(width + ': manual switching, resume, mute, natural ending and replay with stable layout passed')
-  }
+    console.log(width + ': full-width hero, sticky olives, navigation, manual switching and replay passed')
+  }))
 
   for (const reducedMotion of ['reduce', 'no-preference']) {
     const page = await browser.newPage({ reducedMotion })
@@ -150,7 +183,7 @@ try {
   }
 
   const failurePage = await browser.newPage({ reducedMotion: 'reduce' })
-  await failurePage.route('**/brand/home-cover.png', route => route.abort())
+  await failurePage.route('**/brand/hero-wide.png', route => route.abort())
   await failurePage.goto(base + '/en', { waitUntil: 'domcontentloaded' })
   const failureVideo = failurePage.locator('.t-brand-video video')
   await expect(failurePage.getByRole('button', { name: 'Image', exact: true })).toBeDisabled()

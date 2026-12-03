@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Heart, Instagram, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
 import { LOGO, brand, money } from './catalog'
@@ -36,10 +36,25 @@ function Drawer() {
   </div>
 }
 
-function Header({ menu, setMenu }: { menu: boolean; setMenu: (v: boolean) => void }) {
+function Header({ menu, setMenu, isHome }: { menu: boolean; setMenu: (v: boolean) => void; isHome: boolean }) {
   const { lines, setOpen } = useBag()
   const { slugs } = useWish()
   const { t, to, other, lang } = useLang()
+  const headerRef = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const header = headerRef.current
+    const site = header?.parentElement
+    if (!isHome || !header || !site) return
+
+    const measure = () => site.style.setProperty('--home-header-height', `${header.getBoundingClientRect().height}px`)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(header)
+    return () => {
+      observer.disconnect()
+      site.style.removeProperty('--home-header-height')
+    }
+  }, [isHome])
   const count = lines.reduce((s, l) => s + l.qty, 0)
   const nav = [
     { to: to('/'), label: t('home'), end: true },
@@ -50,7 +65,11 @@ function Header({ menu, setMenu }: { menu: boolean; setMenu: (v: boolean) => voi
     { to: to('/story'), label: t('story') },
     { to: to('/contact'), label: t('contact') },
   ]
-  return <header className="t-header">
+  return <header ref={headerRef} className={isHome ? 't-header t-header-home' : 't-header'}>
+    {isHome && <div className="t-header-olives" aria-hidden="true">
+      <img src="/brand/olive-corner.png" alt="" width={1774} height={887} />
+      <img src="/brand/olive-corner.png" alt="" width={1774} height={887} />
+    </div>}
     <button className="t-burger" aria-label={t('menu')} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X size={24} /> : <Menu size={26} strokeWidth={1.5} />}</button>
     <Link to={to('/')} className="t-logo" aria-label={t('homeLink')}><img src={LOGO} alt="THETIA" /></Link>
     <nav className={`t-nav${menu ? ' is-open' : ''}`}>
@@ -76,7 +95,7 @@ function Shell() {
   useEffect(() => { setMenu(false); window.scrollTo(0, 0) }, [pathname])
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = dir; document.title = lang === 'en' ? 'THETIA · Perfumes' : 'THETIA · عطور' }, [lang, dir])
   return <div className={`t-site is-${lang}`} dir={dir} lang={lang}>
-    <Header menu={menu} setMenu={setMenu} />
+    <Header menu={menu} setMenu={setMenu} isHome={pathname === '/' || /^\/en\/?$/i.test(pathname)} />
     <main className="t-main">{catalog.status === 'loading' ? <p className="t-section" role="status">{t('loading')}</p> : catalog.status === 'error' && !catalog.stale ? <section className="t-section" role="alert"><p>{lang === 'en' ? 'Could not load products from the server.' : 'تعذّر تحميل المنتجات من الخادم.'}</p><button className="t-btn" type="button" onClick={() => void catalog.retry()}>{lang === 'en' ? 'Retry' : 'إعادة المحاولة'}</button></section> : <>{catalog.stale && <p className="t-section" role="alert">{lang === 'en' ? 'Showing previously loaded products. Data may be outdated.' : 'تُعرض بيانات سبق تحميلها وقد تكون قديمة.'} <button type="button" onClick={() => void catalog.retry()}>{lang === 'en' ? 'Retry' : 'إعادة المحاولة'}</button></p>}{catalogSource === 'api' && catalog.status === 'ready' && catalog.items.length === 0 && <p className="t-section" role="status">{lang === 'en' ? 'No published products are available on the server yet.' : 'لا توجد منتجات منشورة على الخادم بعد.'}</p>}<Outlet /></>}</main>
     <footer className={showChristmasFooter ? 't-footer t-footer-christmas' : 't-footer'}>
       <img src={LOGO} alt="THETIA" className="t-footer-logo" />

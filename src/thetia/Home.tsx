@@ -110,9 +110,9 @@ function BrandVideoHero() {
     <img
       ref={banner}
       className={showBanner ? 't-brand-video-banner is-visible' : 't-brand-video-banner'}
-      src="/brand/home-cover.png"
-      width={1672}
-      height={941}
+      src="/brand/hero-wide.png"
+      width={1774}
+      height={887}
       decoding="async"
       alt={t('heroVideoBanner')}
       aria-hidden={!showBanner}
