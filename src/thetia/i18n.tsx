@@ -68,6 +68,8 @@ const dict = {
   notFound: ['هذا المنتج غير موجود.', 'We could not find this product.'],
   toShop: ['إلى المتجر', 'Go to the shop'],
   photo: ['الصورة', 'Photo'],
+  productVideoLabel: ['فيديو عرض {name}', '{name} showcase video'],
+  productVideoError: ['تعذّر تحميل الفيديو. يمكنك العودة إلى الصورة من زر «الصورة».', 'The video could not load. Select Photo to return to the product image.'],
   view360: ['عرض 360°', '360° view'],
   openLid: ['افتح الغطاء', 'Open the lid'],
   closeLid: ['أغلق الغطاء', 'Close the lid'],

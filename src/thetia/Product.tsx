@@ -1,7 +1,7 @@
-import { Component, lazy, Suspense, useState } from 'react'
+import { Component, lazy, Suspense, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Minus, Plus, RotateCw, SprayCan, Box, PackageOpen, Droplet, Hand, Image as ImageIcon } from 'lucide-react'
+import { Minus, Plus, RotateCw, SprayCan, Box, PackageOpen, Droplet, Hand, Image as ImageIcon, Video, Play, Pause } from 'lucide-react'
 import { money } from './catalog'
 import { useCatalog } from './catalogStore'
 import type { Item } from './catalog'
@@ -48,16 +48,33 @@ function ProductView({ item }: { item: Item }) {
   const photos = item.gallery?.filter(p => p.url) ?? []
   const activePhoto = photos[photoIndex] ?? photos[0]
   const [qty, setQty] = useState(1)
-  const [view, setView] = useState<'photo' | '3d'>('photo')
+  const [view, setView] = useState<'photo' | '3d' | 'video'>('photo')
+  const productVideo = useRef<HTMLVideoElement>(null)
+  const [videoPlayback, setVideoPlayback] = useState<'paused' | 'playing' | 'ended'>('paused')
+  const [videoFailed, setVideoFailed] = useState(false)
   const [open, setOpenCap] = useState(false)
   const [spray, setSpray] = useState(0)
   const [spin, setSpin] = useState(false)
   const [refill, setRefill] = useState(false)
   const has3d = item.notes.length > 0 && item.shape !== null && item.liquid !== null && item.kind !== 'package' && item.kind !== 'hoodie'
+  const hasVideo = item.slug === 'shams'
   const isPerfume = item.kind === 'perfume'
   const related = items.filter(i => i.slug !== item.slug && i.kind === item.kind && i.families.some(f => item.families.includes(f))).slice(0, 4)
   const name = tx.name(item)
-  const to3d = () => setView('3d')
+  const playbackLabel = t(videoPlayback === 'playing' ? 'heroVideoPause' : videoPlayback === 'ended' ? 'heroVideoReplay' : 'heroVideoPlay')
+  const showMedia = (next: typeof view) => {
+    const player = productVideo.current
+    if (next === 'video') {
+      if (!videoFailed && player && (player.paused || player.ended)) {
+        // Calling play on an ended video restarts it, while a paused video resumes.
+        void player.play().catch(() => { /* Keep manual playback available. */ })
+      }
+    } else {
+      player?.pause()
+    }
+    setView(next)
+  }
+  const to3d = () => showMedia('3d')
   const price = variant ? (refill ? Math.round(variant.price * .7) : variant.price) : 0
   const knownStock = variant && !refill ? stockFor(inventory, item.slug, variant.id).quantity : null
   const canAdd = !!variant && (refill || canAddStandardLine(lines, inventory, item.slug, variant.id, qty))
@@ -66,30 +83,62 @@ function ProductView({ item }: { item: Item }) {
   const tiers = tierDefs.filter(([, list]) => list.length > 0)
   const hasStages = tiers.some(([stage]) => stage !== 'notes')
   const burstNotes = scentNotes.filter((n, index) => scentNotes.findIndex(x => x.id === n.id) === index)
-  const photo = <img src={activePhoto?.url || item.image} alt={(item.nameEn && document.documentElement.lang === 'en' ? activePhoto?.altEn : activePhoto?.altAr) || name} className="t-pdp-photo" />
+  const photoSrc = activePhoto?.url || item.image
+  const photo = <img src={photoSrc} alt={(item.nameEn && document.documentElement.lang === 'en' ? activePhoto?.altEn : activePhoto?.altAr) || name} className="t-pdp-photo" />
 
   return <>
     <nav className="t-crumbs" aria-label={t('crumbs')}><Link to={to('/')}>{t('home')}</Link> / <Link to={to('/shop')}>{t('shop')}</Link> / <span>{name}</span></nav>
     <section className="t-pdp">
       <div className="t-pdp-media">
         <div className="t-pdp-stage t-frame">
-          {view === 'photo' || !has3d ? photo
-            : <Boundary fallback={photo}>
-                <Suspense fallback={<p className="t-muted t-pdp-loading">{t('loading')}</p>}>
-                  <Bottle3D kind={item.kind} shape={item.shape!} liquid={item.liquid!} open={open} actionKey={spray} spin={spin} notes={burstNotes.map(n => ({ label: localizedText(lang, n.ar, n.en).text, src: notePhotos[n.ar]?.src, tint: noteTint[noteKind(n.ar)] }))} />
-                </Suspense>
-              </Boundary>}
+          {(view === 'photo' || view === 'video' && videoFailed) && photo}
+          {hasVideo && <video
+            ref={productVideo}
+            className="t-pdp-video"
+            src="/products/shams-showcase.mp4"
+            poster={photoSrc}
+            preload="none"
+            playsInline
+            muted
+            hidden={view !== 'video' || videoFailed}
+            aria-label={t('productVideoLabel', { name })}
+            onPlaying={event => { if (!event.currentTarget.paused) setVideoPlayback('playing') }}
+            onPause={event => { if (!event.currentTarget.ended) setVideoPlayback('paused') }}
+            onEnded={() => setVideoPlayback('ended')}
+            onError={() => setVideoFailed(true)}
+          />}
+          {view === 'video' && !videoFailed && <button
+            className="t-pdp-playback"
+            type="button"
+            aria-label={playbackLabel}
+            title={playbackLabel}
+            onClick={() => {
+              if (videoPlayback !== 'playing') showMedia('video')
+              else productVideo.current?.pause()
+            }}
+          >
+            {videoPlayback === 'playing' ? <Pause size={17} aria-hidden="true" /> : videoPlayback === 'ended' ? <RotateCw size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
+          </button>}
+          {view === '3d' && has3d && <Boundary fallback={photo}>
+            <Suspense fallback={<p className="t-muted t-pdp-loading">{t('loading')}</p>}>
+              <Bottle3D kind={item.kind} shape={item.shape!} liquid={item.liquid!} open={open} actionKey={spray} spin={spin} notes={burstNotes.map(n => ({ label: localizedText(lang, n.ar, n.en).text, src: notePhotos[n.ar]?.src, tint: noteTint[noteKind(n.ar)] }))} />
+            </Suspense>
+          </Boundary>}
           {view === '3d' && <p className="t-pdp-hint">{t('dragHint')}</p>}
         </div>
-        {has3d && <div className="t-pdp-tools" role="group" aria-label={t('viewTools')}>
-          <button aria-pressed={view === 'photo'} onClick={() => setView('photo')}><ImageIcon size={16} />{t('photo')}</button>
-          <button aria-pressed={view === '3d'} onClick={to3d}><Box size={16} />{t('view360')}</button>
-          <button aria-pressed={open} onClick={() => { to3d(); setOpenCap(o => !o) }}><PackageOpen size={16} />{open ? t(isPerfume ? 'closeLid' : 'closeCap') : t(isPerfume ? 'openLid' : 'openCap')}</button>
-          <button onClick={() => { to3d(); setOpenCap(true); setSpray(n => n + 1) }}>{item.kind === 'cream' ? <Hand size={16} /> : item.kind === 'oil' ? <Droplet size={16} /> : <SprayCan size={16} />}{t(item.kind === 'cream' ? 'squeeze' : item.kind === 'oil' ? 'drop' : 'spray')}</button>
-          <button aria-pressed={spin} onClick={() => { to3d(); setSpin(s => !s) }}><RotateCw size={16} />{spin ? t('stopSpin') : t('spin')}</button>
+        {(has3d || hasVideo) && <div className="t-pdp-tools" role="group" aria-label={t('viewTools')}>
+          <button type="button" aria-pressed={view === 'photo'} onClick={() => showMedia('photo')}><ImageIcon size={16} aria-hidden="true" />{t('photo')}</button>
+          {hasVideo && <button type="button" aria-pressed={view === 'video'} onClick={() => showMedia('video')}><Video size={16} aria-hidden="true" />{t('heroMediaVideo')}</button>}
+          {has3d && <>
+            <button aria-pressed={view === '3d'} onClick={to3d}><Box size={16} />{t('view360')}</button>
+            <button aria-pressed={open} onClick={() => { to3d(); setOpenCap(o => !o) }}><PackageOpen size={16} />{open ? t(isPerfume ? 'closeLid' : 'closeCap') : t(isPerfume ? 'openLid' : 'openCap')}</button>
+            <button onClick={() => { to3d(); setOpenCap(true); setSpray(n => n + 1) }}>{item.kind === 'cream' ? <Hand size={16} /> : item.kind === 'oil' ? <Droplet size={16} /> : <SprayCan size={16} />}{t(item.kind === 'cream' ? 'squeeze' : item.kind === 'oil' ? 'drop' : 'spray')}</button>
+            <button aria-pressed={spin} onClick={() => { to3d(); setSpin(s => !s) }}><RotateCw size={16} />{spin ? t('stopSpin') : t('spin')}</button>
+          </>}
         </div>}
+        {view === 'video' && videoFailed && <p className="t-center t-small" role="alert">{t('productVideoError')}</p>}
         {photos.length > 1 && <div className="t-pdp-thumbs" role="group" aria-label={t('photo')}>
-          {photos.map((p, index) => <button type="button" key={p.id} aria-label={`${t('photo')} ${index + 1}`} aria-pressed={photoIndex === index} onClick={() => { setPhotoIndex(index); setView('photo') }}><img src={p.url} alt="" /></button>)}
+          {photos.map((p, index) => <button type="button" key={p.id} aria-label={`${t('photo')} ${index + 1}`} aria-pressed={photoIndex === index} onClick={() => { setPhotoIndex(index); showMedia('photo') }}><img src={p.url} alt="" /></button>)}
         </div>}
       </div>
 
