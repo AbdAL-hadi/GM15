@@ -66,12 +66,8 @@ function Header({ menu, setMenu, isHome }: { menu: boolean; setMenu: (v: boolean
     { to: to('/contact'), label: t('contact') },
   ]
   return <header ref={headerRef} className={isHome ? 't-header t-header-home' : 't-header'}>
-    {isHome && <div className="t-header-olives" aria-hidden="true">
-      <img src="/brand/olive-corner.png" alt="" width={1774} height={887} />
-      <img src="/brand/olive-corner.png" alt="" width={1774} height={887} />
-    </div>}
     <button className="t-burger" aria-label={t('menu')} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X size={24} /> : <Menu size={26} strokeWidth={1.5} />}</button>
-    <Link to={to('/')} className="t-logo" aria-label={t('homeLink')}><img src={LOGO} alt="THETIA" /></Link>
+    <Link to={to('/')} className="t-logo" aria-label={t('homeLink')}><img src={LOGO} alt="THETIA" width={1312} height={308} /></Link>
     <nav className={`t-nav${menu ? ' is-open' : ''}`}>
       {nav.map(n => <NavLink key={n.to} to={n.to} end={n.end}>{n.label}</NavLink>)}
       <Link to={to('/account')} className="t-nav-extra">{t('account')}</Link>
@@ -98,7 +94,7 @@ function Shell() {
     <Header menu={menu} setMenu={setMenu} isHome={pathname === '/' || /^\/en\/?$/i.test(pathname)} />
     <main className="t-main">{catalog.status === 'loading' ? <p className="t-section" role="status">{t('loading')}</p> : catalog.status === 'error' && !catalog.stale ? <section className="t-section" role="alert"><p>{lang === 'en' ? 'Could not load products from the server.' : 'تعذّر تحميل المنتجات من الخادم.'}</p><button className="t-btn" type="button" onClick={() => void catalog.retry()}>{lang === 'en' ? 'Retry' : 'إعادة المحاولة'}</button></section> : <>{catalog.stale && <p className="t-section" role="alert">{lang === 'en' ? 'Showing previously loaded products. Data may be outdated.' : 'تُعرض بيانات سبق تحميلها وقد تكون قديمة.'} <button type="button" onClick={() => void catalog.retry()}>{lang === 'en' ? 'Retry' : 'إعادة المحاولة'}</button></p>}{catalogSource === 'api' && catalog.status === 'ready' && catalog.items.length === 0 && <p className="t-section" role="status">{lang === 'en' ? 'No published products are available on the server yet.' : 'لا توجد منتجات منشورة على الخادم بعد.'}</p>}<Outlet /></>}</main>
     <footer className={showChristmasFooter ? 't-footer t-footer-christmas' : 't-footer'}>
-      <img src={LOGO} alt="THETIA" className="t-footer-logo" />
+      <img src={LOGO} alt="THETIA" className="t-footer-logo" width={1312} height={308} />
       <p className="t-footer-made">{t('madeIn')}</p>
       <p>{t('thanks')}</p>
       <nav><Link to={to('/shop')}>{t('shop')}</Link><Link to={to('/notes')}>{t('wheel')}</Link><Link to={to('/choose')}>{t('choose')}</Link><Link to={to('/refill')}>{t('refillBar')}</Link><Link to={to('/wishlist')}>{t('wishlist')}</Link><Link to={to('/story')}>{t('story')}</Link><Link to={to('/contact')}>{t('contact')}</Link><Link to={to('/account')}>{t('account')}</Link></nav>

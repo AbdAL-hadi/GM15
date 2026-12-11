@@ -1,27 +1,5 @@
 .t-header.t-header-home { background: #f9f8f7; }
 
-.t-header-olives {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-}
-
-.t-header-olives img {
-  position: absolute;
-  top: -8px;
-  left: 0;
-  width: clamp(100px, 18vw, 320px);
-  height: auto;
-  opacity: .56;
-}
-
-.t-header-olives img + img {
-  right: 0;
-  left: auto;
-  transform: scaleX(-1);
-}
-
 @media (min-width: 1181px) {
   .t-header.t-header-home { padding-block: 21px; }
 }
@@ -57,7 +35,6 @@
 }
 
 @media (max-width: 760px) {
-  .t-header-olives img { width: clamp(64px, 20vw, 105px); opacity: .42; }
   .t-brand-video { height: auto; aspect-ratio: 2; }
   .t-brand-video video,
   .t-brand-video-banner { object-fit: contain; }

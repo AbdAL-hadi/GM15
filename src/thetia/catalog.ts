@@ -3,7 +3,8 @@
    Per-size prices inside a range are estimates until the shop confirms them. */
 
 const IMG = 'https://thetia.shop/wp-content/uploads/'
-export const LOGO = IMG + '2023/12/1.png'
+// Unmodified wordmark from the original shop; keep its lettering as artwork.
+export const LOGO = '/brand/thetia-wordmark.png'
 
 export type Kind = 'perfume' | 'oil' | 'cream' | 'package' | 'hoodie'
 export type For = 'women' | 'men' | 'unisex'
