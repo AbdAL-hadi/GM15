@@ -7,7 +7,7 @@ import type { Family } from './catalog'
 import { useLang } from './i18n'
 import { ProductCard, useText } from './ui'
 import NotesWheel from './NotesWheel'
-import { Film } from './Refill'
+import RefillWall from './RefillWall'
 import { InstagramStrip, MadeInPalestine } from './Story'
 import HomeSnow from './HomeSnow'
 import './homeHero.css'
@@ -29,7 +29,7 @@ export default function Home() {
       <p className="t-lead">{t('refillBandText')}</p>
       <p className="t-center"><Link to={to('/refill')} className="t-btn">{t('openRefill')}</Link></p>
     </section>
-    <Film />
+    <RefillWall />
     <MadeInPalestine />
     <InstagramStrip />
     <section className="t-quiz-band">

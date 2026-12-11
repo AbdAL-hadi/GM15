@@ -339,6 +339,7 @@
 
 /* refill wall */
 .t-refill-head{max-width:1320px}
+.t-refill-wall-action{margin:22px 0 0}
 .t-wall{position:relative;padding:34px 0 10px;background:linear-gradient(#fbf8f2,#f4efe6);border-top:3px solid #d9d2c4;overflow-x:auto;scrollbar-width:thin}
 .t-wall::before{content:'';position:absolute;left:0;right:0;top:22px;height:6px;background:linear-gradient(#cfc8ba,#e4ded3)}
 .t-wall ul{list-style:none;margin:0;padding:0 16px;display:flex;gap:6px;justify-content:center;min-width:max-content}
@@ -360,6 +361,7 @@
 .t-disp-level.is-low{color:#a3401f;font-weight:600}
 
 /* make your own */
+.t-builder{scroll-margin-top:12px}
 .t-builder-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:start}
 .t-builder-stage{display:grid;justify-items:center;gap:18px;padding:28px 20px 30px;position:sticky;top:90px}
 .t-builder-svg{width:min(100%,300px);height:auto}
@@ -403,6 +405,8 @@
   .t-builder-grid{grid-template-columns:1fr;gap:24px}
   .t-builder-stage{position:relative;top:auto}
   .t-wall ul{justify-content:flex-start}
+  .t-refill-head .t-wall{padding-top:22px}
+  .t-refill-head .t-wall ul{padding-inline:10px}
 }
 
 .t-pdp-story{font-family:var(--display);font-size:19px;line-height:1.75;margin:0 0 14px;color:#111}
