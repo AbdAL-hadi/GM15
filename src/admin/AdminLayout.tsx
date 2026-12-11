@@ -24,10 +24,8 @@ export default function AdminLayout() {
   const store = en ? '/en' : '/'
 
   useEffect(() => {
-    document.documentElement.lang = en ? 'en' : 'ar'
-    document.documentElement.dir = en ? 'ltr' : 'rtl'
     document.title = `${title} — THETIA Admin`
-  }, [en, title])
+  }, [title])
   useEffect(() => { setOpen(false) }, [pathname])
   useEffect(() => {
     const node = dialog.current

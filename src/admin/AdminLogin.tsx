@@ -16,7 +16,7 @@ export default function AdminLogin() {
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  useEffect(() => { document.documentElement.lang = en ? 'en' : 'ar'; document.documentElement.dir = en ? 'ltr' : 'rtl'; document.title = en ? 'Admin login — THETIA' : 'دخول الإدارة — THETIA' }, [en])
+  useEffect(() => { document.title = en ? 'Admin login — THETIA' : 'دخول الإدارة — THETIA' }, [en])
   useEffect(() => { if (auth.status === 'ready') navigate(safeAdminDestination(new URLSearchParams(location.search).get('next'), base), { replace: true }) }, [auth.status, navigate, location.search, base])
   async function submit(event: FormEvent) {
     event.preventDefault()

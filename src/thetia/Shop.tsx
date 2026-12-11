@@ -18,7 +18,7 @@ export default function Shop() {
   const perfumeFilters = kind === 'all' || kind === 'perfume'
 
   return <section className="t-section">
-    <h1 className="t-h2">{t('shopTitle')}</h1>
+    <h1 className="t-h2 t-page-title">{t('shopTitle')}</h1>
     <div className="t-tabs" role="group" aria-label={t('section')}>
       <button aria-pressed={kind === 'all'} onClick={() => set('kind', 'all')}>{t('showAll')}</button>
       {kinds.map(k => <button key={k.id} aria-pressed={kind === k.id} onClick={() => set('kind', k.id)}>{tx.kind(k.id)}</button>)}
@@ -33,7 +33,7 @@ export default function Shop() {
         {(Object.keys(familyLabel) as Family[]).map(f => <button key={f} aria-pressed={fam === f} onClick={() => set('family', f)}>{tx.family(f)}</button>)}
       </div>
     </div>}
-    <p className="t-muted t-small t-center">{t('count', { n: list.length })}</p>
+    <p className="t-muted t-center t-shop-count">{t('count', { n: list.length })}</p>
     {list.length ? <div className="t-grid">{list.map(i => <ProductCard key={i.slug} item={i} />)}</div> : <p className="t-empty">{lang === 'ar' ? 'لا توجد منتجات منشورة تطابق هذه الخيارات.' : 'No published products match these filters.'}</p>}
   </section>
 }

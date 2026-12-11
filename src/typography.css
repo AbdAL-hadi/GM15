@@ -1,0 +1,85 @@
+/* Reference measurements from the English and Arabic storefronts, in Edge. */
+:where(:root, [lang]:lang(en)) {
+  --type-body: 'Open Sans Variable', 'Segoe UI', sans-serif;
+  --type-heading: var(--type-body);
+  --tracking-nav: .13em;
+  --tracking-mobile-nav: .11em;
+  --tracking-page: .2em;
+  --tracking-product-title: .5em;
+  --tracking-card-name: .25em;
+  --tracking-section: 3.5px;
+  --tracking-button: .26em;
+  --tracking-footer-link: .13em;
+  --tracking-body: .015em;
+  --tracking-badge: .03em;
+  --tracking-card-price: .8px;
+  --tracking-product-price: .03em;
+  --tracking-field: .025em;
+  --tracking-filter: .06em;
+}
+
+:where([lang]:lang(ar)) {
+  /* Inter and Marcellus supply the Latin runs. Edge on Windows falls back to
+     Segoe UI for Arabic; elsewhere use the system's sans-serif coverage. */
+  --type-body: 'Inter Variable', 'Segoe UI', sans-serif;
+  --type-heading: 'Marcellus', 'Segoe UI', sans-serif;
+  --tracking-nav: normal;
+  --tracking-mobile-nav: normal;
+  --tracking-page: normal;
+  --tracking-product-title: normal;
+  --tracking-card-name: normal;
+  --tracking-section: normal;
+  --tracking-button: normal;
+  --tracking-footer-link: normal;
+  --tracking-body: normal;
+  --tracking-badge: normal;
+  --tracking-card-price: normal;
+  --tracking-product-price: normal;
+  --tracking-field: normal;
+  --tracking-filter: normal;
+}
+
+:where(:root, [lang]) {
+  --type-nav: 500 13px / 1.14 var(--type-body);
+  --type-mobile-nav: 400 18px / 1.2 var(--type-body);
+  --type-page-size: 54px;
+  --type-page-line: 1;
+  --type-page-weight: 300;
+  --type-section: 400 26px / 1 var(--type-body);
+  --type-product-title-size: 30px;
+  --type-card-name: 400 20px / 28px var(--type-heading);
+  --type-card-price-size: 16px;
+  --type-product-price: 500 21px / 20px var(--type-body);
+  --type-copy-size: 16px;
+  --type-copy-line: 30px;
+  --type-button: 400 12px / 14px var(--type-body);
+  --type-field: 300 13px / 24px var(--type-body);
+  --type-filter: 400 13px / 18px var(--type-body);
+  --type-footer-link: 500 12px / 1 var(--type-body);
+  --type-badge: 700 10px / 11px var(--type-body);
+  font-family: var(--type-body);
+}
+
+:root {
+  font-size: 16px;
+  line-height: 1.5;
+  font-synthesis: none;
+}
+
+@media (max-width: 760px) {
+  :where(:root, [lang]) {
+    --type-page-size: 28px;
+    --type-page-line: 30px;
+    --type-page-weight: 400;
+    --type-product-title-size: 22px;
+    --type-card-name: 400 14px / 20px var(--type-heading);
+    --type-card-price-size: 14px;
+    --type-copy-size: 15px;
+    --type-copy-line: 28px;
+  }
+  :where([lang]:lang(en)) {
+    --tracking-page: .14em;
+    --tracking-product-title: .36em;
+    --tracking-card-name: .23em;
+  }
+}

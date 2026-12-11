@@ -1,13 +1,34 @@
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
 import './homeSnow.css'
 
 const showHomeSnow = true
-// The first ten lanes span the viewport on mobile. The rest fill the gaps on desktop.
-const lanes = [3, 51, 20, 73, 12, 60, 29, 82, 42, 95, 7, 56, 16, 77, 25, 64, 34, 86, 38, 69, 47, 90]
-const sizes = [12, 18, 9, 14, 11, 16, 22, 8]
+const desktopQuery = '(min-width: 768px)'
+const mobileCount = 65
+const desktopCount = 100
+const between = (min: number, max: number) => min + Math.random() * (max - min)
+
+function makeParticles() {
+  return Array.from({ length: desktopCount }, (_, index) => {
+    const circle = Math.floor((index + 1) * .55) > Math.floor(index * .55)
+    return {
+      id: index,
+      circle,
+      style: {
+        left: `${between(0, 100)}%`,
+        '--flake-size': `${circle ? between(3, 9) : between(10, 22)}px`,
+        '--fall-duration': `${between(6, 15)}s`,
+        '--fall-delay': `${between(-15, 0)}s`,
+        opacity: between(.8, 1),
+      } as CSSProperties,
+    }
+  })
+}
 
 export default function HomeSnow() {
   const layer = useRef<HTMLDivElement>(null)
+  const [particles] = useState(makeParticles)
+  const [desktop, setDesktop] = useState(() => window.matchMedia(desktopQuery).matches)
 
   useEffect(() => {
     const element = layer.current
@@ -15,24 +36,31 @@ export default function HomeSnow() {
     const updateVisibility = () => {
       element.dataset.paused = String(document.hidden)
     }
+    const breakpoint = window.matchMedia(desktopQuery)
+    const updateCount = () => setDesktop(breakpoint.matches)
     updateVisibility()
+    updateCount()
     document.addEventListener('visibilitychange', updateVisibility)
-    return () => document.removeEventListener('visibilitychange', updateVisibility)
+    breakpoint.addEventListener('change', updateCount)
+    return () => {
+      document.removeEventListener('visibilitychange', updateVisibility)
+      breakpoint.removeEventListener('change', updateCount)
+    }
   }, [])
 
   if (!showHomeSnow) return null
 
-  return <div ref={layer} className="t-home-snow" aria-hidden="true">
-    {lanes.map((left, index) => (
-      <span key={left} className="t-home-snow-flake" style={{
-        left: `${left}%`,
-        '--flake-size': `${sizes[index % sizes.length]}px`,
-        '--fall-duration': `${19 + (index * 7) % 15}s`,
-        '--fall-delay': `-${1 + (index * 11) % 26}s`,
-        '--fall-drift': `${index % 2 === 0 ? 21 : -17}px`,
-        '--fall-turn': `${index % 2 === 0 ? 50 : -45}deg`,
-        '--flake-opacity': 0.38 + (index % 3) * 0.08,
-      } as CSSProperties} />
+  return createPortal(<div ref={layer} className="t-home-snow" aria-hidden="true">
+    {particles.slice(0, desktop ? desktopCount : mobileCount).map(({ id, circle, style }) => (
+      <svg key={id} className="t-home-snow-flake" style={style} viewBox="0 0 32 32" focusable="false">
+        {circle ? <circle cx="16" cy="16" r="16" fill="#fff" /> :
+          <g fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M16 2V30 M4 9L28 23 M4 23L28 9
+                     M11 6L16 11L21 6 M11 26L16 21L21 26
+                     M4 15L10 12L9 6 M23 26L22 20L28 17
+                     M4 17L10 20L9 26 M23 6L22 12L28 15" />
+          </g>}
+      </svg>
     ))}
-  </div>
+  </div>, document.body)
 }

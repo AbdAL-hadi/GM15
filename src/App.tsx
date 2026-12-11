@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react'
+import { Suspense, lazy, useLayoutEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './thetia/Layout'
 import Home from './thetia/Home'
@@ -39,6 +39,15 @@ function Loading() {
   return <div className="page-loading">{t('loading')}</div>
 }
 
+function DocumentLanguage() {
+  const { lang, dir } = useLang()
+  useLayoutEffect(() => {
+    document.documentElement.lang = lang
+    document.documentElement.dir = dir
+  }, [lang, dir])
+  return null
+}
+
 const pages = <>
   <Route index element={<Home />} />
   <Route path="shop" element={<Shop />} />
@@ -68,7 +77,7 @@ const adminPages = <>
 </>
 
 export default function App() {
-  return <BrowserRouter><AdminAuthProvider><Suspense fallback={<Loading />}><Routes>
+  return <BrowserRouter><DocumentLanguage /><AdminAuthProvider><Suspense fallback={<Loading />}><Routes>
     <Route path="admin/login" element={<AdminLogin />} />
     <Route path="en/admin/login" element={<AdminLogin />} />
     <Route path="admin" element={<AdminGate><AdminLayout /></AdminGate>}>{adminPages}</Route>

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { Heart, Instagram, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
 import { LOGO, brand, money } from './catalog'
 import { useCatalog } from './catalogStore'
@@ -85,11 +85,15 @@ function Header({ menu, setMenu, isHome }: { menu: boolean; setMenu: (v: boolean
 
 function Shell() {
   const [menu, setMenu] = useState(false)
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
+  const navigationType = useNavigationType()
   const { lang, dir, t, to } = useLang()
   const catalog = useCatalog()
-  useEffect(() => { setMenu(false); window.scrollTo(0, 0) }, [pathname])
-  useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = dir; document.title = lang === 'en' ? 'THETIA · Perfumes' : 'THETIA · عطور' }, [lang, dir])
+  useEffect(() => { setMenu(false) }, [pathname])
+  useEffect(() => {
+    if (!hash && navigationType !== 'POP') window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [pathname, hash, navigationType])
+  useEffect(() => { document.title = lang === 'en' ? 'THETIA · Perfumes' : 'THETIA · عطور' }, [lang])
   return <div className={`t-site is-${lang}`} dir={dir} lang={lang}>
     <Header menu={menu} setMenu={setMenu} isHome={pathname === '/' || /^\/en\/?$/i.test(pathname)} />
     <main className="t-main">{catalog.status === 'loading' ? <p className="t-section" role="status">{t('loading')}</p> : catalog.status === 'error' && !catalog.stale ? <section className="t-section" role="alert"><p>{lang === 'en' ? 'Could not load products from the server.' : 'تعذّر تحميل المنتجات من الخادم.'}</p><button className="t-btn" type="button" onClick={() => void catalog.retry()}>{lang === 'en' ? 'Retry' : 'إعادة المحاولة'}</button></section> : <>{catalog.stale && <p className="t-section" role="alert">{lang === 'en' ? 'Showing previously loaded products. Data may be outdated.' : 'تُعرض بيانات سبق تحميلها وقد تكون قديمة.'} <button type="button" onClick={() => void catalog.retry()}>{lang === 'en' ? 'Retry' : 'إعادة المحاولة'}</button></p>}{catalogSource === 'api' && catalog.status === 'ready' && catalog.items.length === 0 && <p className="t-section" role="status">{lang === 'en' ? 'No published products are available on the server yet.' : 'لا توجد منتجات منشورة على الخادم بعد.'}</p>}<Outlet /></>}</main>
