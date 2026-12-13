@@ -8,6 +8,7 @@ import { useLang } from './i18n'
 import { ProductCard, useText } from './ui'
 import NotesWheel from './NotesWheel'
 import RefillWall from './RefillWall'
+import AdventGift from './AdventGift'
 import { InstagramStrip, MadeInPalestine } from './Story'
 import HomeSnow from './HomeSnow'
 import './homeHero.css'
@@ -26,6 +27,7 @@ export default function Home() {
       <NotesWheel />
     </section>
     <RefillWall />
+    <AdventGift />
     <MadeInPalestine />
     <InstagramStrip />
     <section className="t-quiz-band">

@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import type { Item } from './catalog'
 import type { SeqConfig } from './scentSequenceConfig'
 import { notePhotos } from './notePhotos'
+import { noteCutouts } from './noteCutouts'
 import './scentPhoto.css'
 
 /* The brand's scent transition, played on the product's own photo (reference: videos/transition.mp4).
@@ -23,9 +24,10 @@ export default function ScentPhoto({ item, config, alt, run }: { item: Item; con
   const vars = { '--cap-top': config.capTop, '--cap-line': config.capLine } as CSSProperties
 
   const ingredient = (n: SeqConfig['notes'][number], i: number) => {
-    const photo = notePhotos[n.note]
-    return <span key={n.note} className={`t-sp-ing is-${n.depth}`} style={{ '--x': n.x, '--y': n.y, '--size': n.size, '--r': `${n.r}deg`, '--d': `${i * .045}s` } as CSSProperties}>
-      {photo && <img src={photo.src} alt="" />}
+    const cut = noteCutouts[n.note]
+    const photo = cut ?? notePhotos[n.note]?.src
+    return <span key={n.note} className={`t-sp-ing is-${n.depth}${cut ? ' is-cut' : ''}`} style={{ '--x': n.x, '--y': n.y, '--size': n.size, '--r': `${n.r}deg`, '--d': `${i * .045}s` } as CSSProperties}>
+      {photo && <img src={photo} alt="" />}
     </span>
   }
   const ribbons = (half: 'back' | 'front') => <svg className={`t-sp-ring is-${half}`} viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">

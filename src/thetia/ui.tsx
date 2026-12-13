@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import { useMoney } from './currency'
 import { Link } from 'react-router-dom'
 import { Heart } from 'lucide-react'
-import { accordInfo, accords, english, story, familyEn, familyLabel, forEn, forLabel, kindEn, kinds } from './catalog'
+import { accordInfo, accords, english, story, familyEn, familyLabel, forEn, forLabel, kindEn, kinds, newArrivals } from './catalog'
 import type { Accord, Family, For, Item, Kind } from './catalog'
 import { useLang } from './i18n'
 import { useWish } from './bag'
@@ -70,8 +70,9 @@ export function HeartButton({ slug, label }: { slug: string; label: string }) {
 
 export function ProductCard({ item }: { item: Item }) {
   const { money, priceText } = useMoney()
-  const { to } = useLang()
+  const { to, t } = useLang()
   const tx = useText()
+  const isNew = newArrivals.includes(item.slug)
   const options = item.variants?.filter(v => v.enabled) ?? []
   const discounted = options.length === 1 && options[0].compareAt ? options[0] : null
   const sale = discounted ? Math.round((1 - discounted.price / discounted.compareAt!) * 100) : 0
@@ -79,6 +80,7 @@ export function ProductCard({ item }: { item: Item }) {
     <Link to={to(`/p/${item.slug}`)} className="t-card-link">
       <span className="t-card-img t-frame">
         {sale > 0 && <span className="t-badge" dir="ltr">-{sale}%</span>}
+        {isNew && <span className="t-badge t-badge-new">{t('newIn')}</span>}
         <img src={item.image} alt="" loading="lazy" />
       </span>
       <span className="t-card-name">{tx.name(item)}</span>

@@ -66,6 +66,7 @@ const dict = {
   // shop
   shopTitle: ['متجر', 'Shop'],
   showAll: ['عرض الكل', 'Show all'],
+  newIn: ['جديد', 'New'],
   section: ['القسم', 'Category'],
   forWho: ['لمن', 'For'],
   everyone: ['الجميع', 'Everyone'],
@@ -120,6 +121,16 @@ const dict = {
   noMatch: ['لا عطور بهذه النوتة بعد.', 'No perfumes carry this note yet.'],
   inThis: ['في هذا العطر', 'In this perfume'],
   wheelHint: ['اسحب العجلة أو اضغط اسم النوتة', 'Drag the wheel or tap a note'],
+
+  // advent calendar gift on the home page
+  adventKicker: ['هدية الشتاء', 'A winter gift'],
+  adventTitle: ['تقويم ذاتية للمناسبة', 'The THETIA advent calendar'],
+  adventTap: ['اضغط لفتح الهدية', 'Tap to unwrap'],
+  adventOpen: ['افتح الهدية', 'Unwrap the gift'],
+  adventText: ['ندفة ثلج بثمانية أدراج، في كل درج مفاجأة عطرية صغيرة. أكثر من مجرد عطر.', 'A snowflake with eight drawers, each hiding a small scented surprise. More than a fragrance.'],
+  adventAlt: ['تقويم ذاتية على شكل ندفة ثلج بثمانية أدراج', 'THETIA snowflake advent calendar with eight drawers'],
+  adventTagline: ['أكثر من مجرد عطر', 'More than a fragrance'],
+  adventWrapAgain: ['أعد تغليفها', 'Wrap it again'],
 
   // refill bar
   refillBar: ['بار التعبئة', 'Refill bar'],

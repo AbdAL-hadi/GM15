@@ -93,6 +93,11 @@ export const items: Item[] = [
     ...p(['برغموت', 'فلفل'], ['فلفل سيتشوان', 'لافندر', 'فلفل وردي', 'فتيفير', 'باتشولي'], ['أمبروكسان', 'أرز', 'لابدانوم']),
     for: ['men'], families: ['fresh', 'spicy'], sizes: range(40, 130), shape: 'tall', liquid: '#efe6c4', strength: 2, time: ['day'] },
 
+  // NEW (2026-12): from the brand's own product shot. The 10 mL price is a placeholder until the shop confirms it.
+  { slug: 'misk', name: 'مسك', latin: 'MISK', kind: 'perfume', image: '/products/misk/misk.png', tagline: 'NEFERTITI · WHITE LOTUS', taglineAr: 'نفرتيتي · لوتس أبيض',
+    description: 'لوتس أبيض ومسك أبيض ناعم، يتفتح بينهما الياسمين على عنبر أبيض وفانيليا. ماء عطر 10 مل.',
+    ...p(['لوتس أبيض'], ['مسك أبيض', 'ياسمين'], ['عنبر أبيض', 'فانيليا']),
+    for: ['women', 'unisex'], families: ['floral', 'fresh'], sizes: [{ label: '10 mL', price: 40 }], shape: 'roll', liquid: '#efe2c0', strength: 2, time: ['day', 'night'] },
   { slug: 'spark-perfume', name: 'سبارك', latin: 'SPARK', kind: 'perfume', image: IMG + '2026/08/IMG_0074__2_-removebg-preview-3.png',
     description: 'عطر زهري من ذاتية يعتمد على الياسمين والورد.',
     notes: ['ياسمين', 'ورد'],
@@ -124,6 +129,9 @@ export const items: Item[] = [
   { slug: 'white-hoodie', name: 'هودي أبيض', latin: 'WHITE HOODIE', kind: 'hoodie', image: IMG + '2026/08/IMG_0395-removebg-preview.png', description: 'هودي THETIA باللون الأبيض.', notes: [],
     for: ['unisex'], families: [], sizes: [{ label: 'S', price: 175 }, { label: 'M', price: 175 }, { label: 'L', price: 175 }, { label: 'XL', price: 175 }], was: 250, shape: 'tall', liquid: '#fff', strength: 1, time: ['day'] },
 ]
+
+/** Products shown under "New" in the shop, with a "New" badge on their card. */
+export const newArrivals = ['misk']
 
 /** The live homepage's "الاكثر مبيعا" row, in its order (checked 2026-12-11). */
 export const bestSellers = ['jawa', 'vanilla-oil', 'love', 'spark-perfume', 'cloud', 'dana', 'musk-al-tahara', 'vanilla-perfume', 'dimashq', 'spark', 'shams', 'amar']
@@ -161,6 +169,7 @@ export const english: Record<string, { name: string; description: string }> = {
   'vanilla-oil': { name: 'Vanilla oil', description: 'A 5 mL roll-on perfume oil to layer with your perfume.' },
   dimashq: { name: 'Dimashq', description: 'A 5 mL roll-on perfume oil.' },
   'musk-al-tahara': { name: 'Musk Al Tahara', description: 'A 5 mL roll-on perfume oil.' },
+  misk: { name: 'Misk', description: 'White lotus and soft white musk, with jasmine opening between them over white amber and vanilla. 10 mL eau de parfum.' },
   oud: { name: 'Oud', description: 'A 5 mL roll-on perfume oil.' },
   spark: { name: 'Spark', description: 'A 5 mL roll-on perfume oil.' },
   'body-lotion': { name: 'Body lotion', description: 'THETIA body lotion.' },
@@ -226,6 +235,10 @@ export const accords: Record<string, [Accord, number][]> = {
 
 /* ---------- Sensory product stories, written by hand in both languages from each product's notes ---------- */
 export const story: Record<string, { ar: string; en: string }> = {
+  misk: {
+    ar: 'زهرة لوتس بيضاء تتفتح على ماء هادئ، ومسك أبيض يلفها كقطعة كتان نظيفة. ياسمين خفيف في القلب، ثم عنبر أبيض وفانيليا يتركان أثرا ناعما يدوم.',
+    en: 'A white lotus opening on still water, wrapped in white musk like clean linen. A light jasmine heart, then white amber and vanilla leave a soft trail that stays.',
+  },
   jawa: {
     ar: 'خيوط زعفران تذوب في ياسمين ليلي، ثم يدفأ كل شيء على خشب العنبر كجمر خافت. في القاعدة، راتنج التنوب والأرز يتركان أثرا ذهبيا هادئا، فخما كقطعة حرير أحمر.',
     en: 'Threads of saffron melt into night-blooming jasmine, then everything warms over amberwood like low embers. Fir resin and cedar settle underneath, leaving a quiet golden trail as rich as red silk.',
