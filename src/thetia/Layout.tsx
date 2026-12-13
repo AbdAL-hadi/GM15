@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useMoney, currencies, currencyLabel } from './currency'
+import type { Currency } from './currency'
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { Heart, Instagram, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
-import { LOGO, brand, money } from './catalog'
+import { LOGO, brand } from './catalog'
 import { useCatalog } from './catalogStore'
 import { catalogSource } from './catalogApi'
 import { useInventory } from './inventoryStore'
@@ -14,7 +16,19 @@ import './footerDecorations.css'
 
 const showChristmasFooter = true
 
+function CurrencyPicker({ className = '' }: { className?: string }) {
+  const { currency, setCurrency } = useMoney()
+  const { t, lang } = useLang()
+  return <label className={`t-currency ${className}`}>
+    <span className="t-sr">{t('currency')}</span>
+    <select value={currency} onChange={e => setCurrency(e.target.value as Currency)} aria-label={t('currency')}>
+      {currencies.map(c => <option key={c} value={c}>{currencyLabel[c].symbol} {lang === 'ar' ? currencyLabel[c].ar : currencyLabel[c].en}</option>)}
+    </select>
+  </label>
+}
+
 function Drawer() {
+  const { money, currency } = useMoney()
   const { getItem } = useCatalog()
   const { lines, remove, updateQty, open, setOpen } = useBag()
   const inventory = useInventory()
@@ -31,6 +45,7 @@ function Drawer() {
         return <li key={i}>{it?.image ? <img src={it.image} alt="" /> : <span className="t-bag-image-empty" aria-hidden="true" />}<div><b>{l.title ?? (it ? tx.name(it) : l.slug)}</b>{l.detail && <span>{l.detail}</span>}<span dir="ltr">{l.size} · {l.qty} × {money(l.price)}</span>{l.unavailable && <span role="alert" className="t-bag-alert">{document.documentElement.lang === 'en' ? 'This option is no longer available. Remove it from the bag.' : 'هذا الخيار لم يعد متاحًا. أزله من السلة.'}</span>}{stockIssue && <span role="alert" className="t-bag-alert">{stockIssue === 'out' ? document.documentElement.lang === 'en' ? 'Currently unavailable. Remove this item.' : 'غير متوفر حاليًا. أزل هذا الخيار.' : document.documentElement.lang === 'en' ? 'Bag quantity exceeds current stock. Reduce it.' : 'كمية السلة تتجاوز المخزون الحالي. قلّل الكمية.'}</span>}{l.priceChanged && !l.unavailable && <span role="status" className="t-bag-alert">{document.documentElement.lang === 'en' ? 'Price changed; total uses the current price.' : 'تغيّر السعر؛ المجموع محسوب بالسعر الحالي.'}</span>}<div className="t-bag-qty"><button type="button" aria-label={document.documentElement.lang === 'en' ? 'Decrease quantity' : 'تقليل الكمية'} disabled={l.qty <= 1} onClick={() => updateQty(i, l.qty - 1)}>−</button><output>{l.qty}</output><button type="button" aria-label={document.documentElement.lang === 'en' ? 'Increase quantity' : 'زيادة الكمية'} disabled={l.qty >= 99 || !!stockIssue} onClick={() => updateQty(i, l.qty + 1)}>+</button></div></div><button className="t-link" onClick={() => remove(i)}>{t('remove')}</button></li>
       })}</ul>}
       <footer><span>{t('total')}</span><b dir="ltr">{money(total)}</b></footer>
+      {currency !== 'ILS' && <p className="t-muted t-small">{t('payInIls')}</p>}
       <p className="t-muted t-small">{t('checkoutOff')}</p>
     </aside>
   </div>
@@ -60,7 +75,6 @@ function Header({ menu, setMenu, isHome }: { menu: boolean; setMenu: (v: boolean
     { to: to('/'), label: t('home'), end: true },
     { to: to('/shop'), label: t('shop') },
     { to: to('/refill'), label: t('refillBar') },
-    { to: to('/notes'), label: t('wheel') },
     { to: to('/choose'), label: t('choose') },
     { to: to('/story'), label: t('story') },
     { to: to('/contact'), label: t('contact') },
@@ -72,8 +86,10 @@ function Header({ menu, setMenu, isHome }: { menu: boolean; setMenu: (v: boolean
       {nav.map(n => <NavLink key={n.to} to={n.to} end={n.end}>{n.label}</NavLink>)}
       <Link to={to('/account')} className="t-nav-extra">{t('account')}</Link>
       <Link to={other} className="t-lang t-lang-mobile" lang={lang === 'ar' ? 'en' : 'ar'}>{t('switchLang')}</Link>
+      <CurrencyPicker className="t-currency-mobile" />
     </nav>
     <div className="t-tools">
+      <CurrencyPicker className="t-hide-sm" />
       <Link to={other} className="t-lang" aria-label={t('switchLangLabel')} lang={lang === 'ar' ? 'en' : 'ar'}>{t('switchLang')}</Link>
       <Link to={to('/shop')} aria-label={t('search')}><Search size={18} /></Link>
       <Link to={to('/account')} aria-label={t('account')} className="t-hide-sm"><User size={18} /></Link>
@@ -93,6 +109,16 @@ function Shell() {
   useEffect(() => {
     if (!hash && navigationType !== 'POP') window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }, [pathname, hash, navigationType])
+  // Links like /#notes-wheel: wait for the section to render, then bring it into view.
+  useEffect(() => {
+    if (!hash) return
+    let tries = 0
+    const id = window.setInterval(() => {
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)))
+      if (el || ++tries > 20) { window.clearInterval(id); el?.scrollIntoView({ block: 'start' }) }
+    }, 100)
+    return () => window.clearInterval(id)
+  }, [pathname, hash])
   useEffect(() => { document.title = lang === 'en' ? 'THETIA · Perfumes' : 'THETIA · عطور' }, [lang])
   return <div className={`t-site is-${lang}`} dir={dir} lang={lang}>
     <Header menu={menu} setMenu={setMenu} isHome={pathname === '/' || /^\/en\/?$/i.test(pathname)} />
@@ -101,7 +127,7 @@ function Shell() {
       <img src={LOGO} alt="THETIA" className="t-footer-logo" width={1312} height={308} />
       <p className="t-footer-made">{t('madeIn')}</p>
       <p>{t('thanks')}</p>
-      <nav><Link to={to('/shop')}>{t('shop')}</Link><Link to={to('/notes')}>{t('wheel')}</Link><Link to={to('/choose')}>{t('choose')}</Link><Link to={to('/refill')}>{t('refillBar')}</Link><Link to={to('/wishlist')}>{t('wishlist')}</Link><Link to={to('/story')}>{t('story')}</Link><Link to={to('/contact')}>{t('contact')}</Link><Link to={to('/account')}>{t('account')}</Link></nav>
+      <nav><Link to={to('/shop')}>{t('shop')}</Link><Link to={to('/choose')}>{t('choose')}</Link><Link to={to('/refill')}>{t('refillBar')}</Link><Link to={to('/wishlist')}>{t('wishlist')}</Link><Link to={to('/story')}>{t('story')}</Link><Link to={to('/contact')}>{t('contact')}</Link><Link to={to('/account')}>{t('account')}</Link></nav>
       <a className="t-footer-ig" href={brand.instagram.url} target="_blank" rel="noreferrer"><Instagram size={16} /> <bdi dir="ltr">{brand.instagram.handle}</bdi></a>
       <p className="t-muted" dir="ltr">{brand.emails[0]} · {brand.phone}</p>
       {showChristmasFooter && <div className="t-footer-decorations" aria-hidden="true">

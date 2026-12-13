@@ -93,6 +93,11 @@ export const items: Item[] = [
     ...p(['برغموت', 'فلفل'], ['فلفل سيتشوان', 'لافندر', 'فلفل وردي', 'فتيفير', 'باتشولي'], ['أمبروكسان', 'أرز', 'لابدانوم']),
     for: ['men'], families: ['fresh', 'spicy'], sizes: range(40, 130), shape: 'tall', liquid: '#efe6c4', strength: 2, time: ['day'] },
 
+  { slug: 'spark-perfume', name: 'سبارك', latin: 'SPARK', kind: 'perfume', image: IMG + '2026/08/IMG_0074__2_-removebg-preview-3.png',
+    description: 'عطر زهري من ذاتية يعتمد على الياسمين والورد.',
+    notes: ['ياسمين', 'ورد'],
+    for: ['women'], families: ['floral'], sizes: [{ label: '30 mL', price: 100 }, { label: '50 mL', price: 130 }], shape: 'tall', liquid: '#efe6c4', strength: 2, time: ['day', 'night'] },
+
   { slug: 'vanilla-oil', name: 'زيت فانيلا', latin: 'VANILLA OIL', kind: 'oil', image: IMG + '2023/12/vanilla-1-500x500.png', description: 'زيت عطري رول أون 5 مل، للتنسيق مع عطرك.', notes: ['فانيليا'],
     for: ['women', 'unisex'], families: ['vanilla'], sizes: [{ label: '5 mL', price: 75 }], was: 150, shape: 'roll', liquid: '#e2b93b', strength: 2, time: ['day', 'night'] },
   { slug: 'dimashq', name: 'دمشق', latin: 'DIMASHQ', kind: 'oil', image: IMG + '2023/12/dimashq-featured.png', description: 'زيت عطري رول أون 5 مل.', notes: ['ورد'],
@@ -120,8 +125,8 @@ export const items: Item[] = [
     for: ['unisex'], families: [], sizes: [{ label: 'S', price: 175 }, { label: 'M', price: 175 }, { label: 'L', price: 175 }, { label: 'XL', price: 175 }], was: 250, shape: 'tall', liquid: '#fff', strength: 1, time: ['day'] },
 ]
 
-/** The live homepage's "الاكثر مبيعا" row. */
-export const bestSellers = ['jawa', 'vanilla-oil', 'cloud', 'shams']
+/** The live homepage's "الاكثر مبيعا" row, in its order (checked 2026-12-11). */
+export const bestSellers = ['jawa', 'vanilla-oil', 'love', 'spark-perfume', 'cloud', 'dana', 'musk-al-tahara', 'vanilla-perfume', 'dimashq', 'spark', 'shams', 'amar']
 
 export const kinds: { id: Kind; label: string }[] = [
   { id: 'perfume', label: 'العطور' }, { id: 'oil', label: 'زيوت' }, { id: 'cream', label: 'كريمات' }, { id: 'package', label: 'باقات' }, { id: 'hoodie', label: 'هوديز' },
@@ -142,6 +147,7 @@ export const english: Record<string, { name: string; description: string }> = {
   cloud: { name: 'Cloud', description: 'A bed of cloudy notes: bitter almond, moss, jasmine sambac, vanilla and musk, for a scent that brings together sweetness, nutty notes and fruit.' },
   shams: { name: 'Shams', description: 'Vanilla, baby powder, brown sugar, honey, patchouli and a warm embrace.' },
   dana: { name: 'Dana', description: 'Fresh jasmine and black vanilla with a sweet caramel topping, for an endless field of flowers.' },
+  'spark-perfume': { name: 'Spark', description: 'A THETIA floral perfume built on jasmine and rose.' },
   amar: { name: 'Amar', description: 'Sweet, citrusy, musky and sunny, with a clean touch of freshness.' },
   ayden: { name: 'Ayden', description: 'A warm floral welcome, on a base of jasmine sambac, cashmeran wood and spices.' },
   day: { name: 'Day', description: 'A mix of citrus fruits with top notes of grapefruit, ginger and patchouli, and a touch of jasmine in a bath of powdery notes.' },
@@ -201,6 +207,7 @@ export const accords: Record<string, [Accord, number][]> = {
   shams: [['vanilla', 100], ['powdery', 86], ['sweet', 80], ['honey', 64], ['earthy', 40]],
   dana: [['sweet', 100], ['honey', 84], ['white-floral', 72], ['vanilla', 60], ['citrus', 48], ['earthy', 38]],
   amar: [['citrus', 100], ['fresh', 76], ['sweet', 54], ['musky', 50]],
+  'spark-perfume': [['floral', 100], ['white-floral', 82], ['rose', 70]],
   ayden: [['white-floral', 100], ['woody', 80], ['amber', 64], ['musky', 54], ['warm-spicy', 44]],
   day: [['citrus', 100], ['fruity', 72], ['powdery', 60], ['musky', 54], ['amber', 40], ['vanilla', 34]],
   love: [['rose', 100], ['warm-spicy', 82], ['sweet', 66], ['fruity', 50], ['amber', 44], ['woody', 40]],

@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
+import { useMoney } from './currency'
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { priceText } from './catalog'
 import { useCatalog } from './catalogStore'
 import { noteKind, noteTint } from './NoteIcon'
 import type { NoteKind } from './NoteIcon'
@@ -30,6 +30,7 @@ function arc(r1: number, r2: number, a0: number, a1: number) {
 }
 
 export default function NotesWheel() {
+  const { priceText } = useMoney()
   const { items } = useCatalog()
   const { t, to, lang, pick } = useLang()
   const tx = useText()

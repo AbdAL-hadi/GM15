@@ -1,0 +1,132 @@
+/* Scent transition on the product photo, timed to the reference video (9 s loop):
+     0.0–1.5 s  rest, smoke drifting
+     1.5–1.9 s  cap lifts straight up            1.7–3.1 s  mist ribbons wrap the neck, widen, fade
+     1.9–2.6 s  milky stream drawn up into the cap (pinched like an hourglass)
+     2.7–3.6 s  ingredients rise up the stream and fan out above the neck; specks scatter
+     3.6–6.6 s  they float while the view slowly pushes in
+     6.6–7.2 s  they collapse back down into the neck, the view eases back
+     7.2–7.9 s  ribbons return, stream retracts, cap drops and closes; a small puff of smoke
+     7.9–9.0 s  rest
+   Lengths are in % of the image box width (cqw), so everything scales with the photo. */
+
+.t-sp{position:absolute;inset:0;overflow:hidden}
+.t-sp-scene{position:absolute;inset:0;transform-origin:50% calc(8% + 84% * var(--cap-line))}
+.t-sp-box{position:absolute;left:8%;top:8%;width:84%;height:84%;container-type:inline-size}
+.t-sp-body,.t-sp-cap{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.t-sp-body{z-index:3;clip-path:inset(calc(var(--cap-line) * 100%) 0 0 0)}
+.t-sp-cap{z-index:5;clip-path:inset(0 0 calc(100% - var(--cap-line) * 100%) 0)}
+.t-sp-at-neck{position:absolute;left:50%;top:calc(var(--cap-line) * 100%);width:0;height:0;z-index:4}
+.t-sp-at-neck:first-of-type{z-index:2}
+.t-sp-at-neck:last-of-type{z-index:7}
+
+/* stream: grows upward from the neck to the lifted cap */
+.t-sp-stream{position:absolute;left:-5cqw;bottom:-.5cqw;width:10cqw;height:calc((var(--cap-line) - var(--cap-top)) * 88cqw + 2.5cqw);
+  transform-origin:50% 100%;transform:scaleY(0);opacity:0;filter:blur(.25cqw)}
+
+/* mist ribbons: the back half passes behind the bottle, the front half in front */
+.t-sp-ring{position:absolute;left:-26cqw;top:-7cqw;width:52cqw;height:14cqw;overflow:visible;opacity:0;transform:scale(.6)}
+.t-sp-ribbon{fill:none;stroke:rgba(168,148,118,.75);stroke-width:1.1;stroke-linecap:round;stroke-dasharray:38 14 22 10;vector-effect:non-scaling-stroke}
+.t-sp-ribbon.r1{stroke:rgba(196,178,150,.7);stroke-dasharray:24 18 30 8}
+.t-sp-ribbon.r2{stroke:rgba(140,124,100,.5);stroke-dasharray:18 12}
+.t-sp-ring .t-sp-ribbon{stroke-width:4px;filter:blur(.8px)}
+
+/* ingredients */
+.t-sp-ing{position:absolute;left:50%;top:calc(var(--cap-line) * 100%);width:calc(var(--size) * 1cqw);aspect-ratio:1;
+  margin:calc(var(--size) * -.5cqw) 0 0 calc(var(--size) * -.5cqw);opacity:0;transform:translate(0,0) scale(.1);will-change:transform,opacity;
+  filter:drop-shadow(0 1.4cqw 1.6cqw rgba(40,28,10,.26))}
+.t-sp-ing img{width:100%;height:100%;object-fit:cover;border-radius:50%;
+  -webkit-mask-image:radial-gradient(closest-side,#000 66%,transparent 100%);mask-image:radial-gradient(closest-side,#000 66%,transparent 100%)}
+.t-sp-ing.is-back{z-index:1}
+.t-sp-ing.is-back img{filter:blur(.15cqw) saturate(.92) brightness(.97)}
+.t-sp-ing.is-front{z-index:6}
+.t-sp-speck{position:absolute;left:-.4cqw;top:-.4cqw;width:.8cqw;height:.8cqw;border-radius:50%;background:#2b2018;opacity:0}
+.t-sp-puff{position:absolute;left:-9cqw;top:-14cqw;width:18cqw;height:14cqw;border-radius:50%;opacity:0;
+  background:radial-gradient(closest-side,rgba(170,164,156,.45),rgba(170,164,156,0));filter:blur(1cqw)}
+
+/* smoke drifting behind the bottle the whole time */
+.t-sp-smoke span{position:absolute;left:50%;top:calc(8% + 84% * var(--cap-line));width:26%;height:26%;margin:-13% 0 0 -13%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(185,179,171,.22),rgba(185,179,171,0));filter:blur(14px);opacity:0}
+
+
+/* ---------- motion, only while the photo is on screen ---------- */
+.t-sp.is-playing .t-sp-scene{animation:t-sp-zoom 9s 1 both}
+.t-sp.is-playing .t-sp-cap{animation:t-sp-cap 9s 1 both}
+.t-sp.is-playing .t-sp-stream{animation:t-sp-stream 9s 1 both}
+.t-sp.is-playing .t-sp-ring{animation:t-sp-ring 9s 1 both}
+.t-sp.is-playing .t-sp-ribbon{animation:t-sp-swirl 1.6s linear infinite}
+.t-sp.is-playing .t-sp-ribbon.r1{animation-duration:2.2s;animation-direction:reverse}
+.t-sp.is-playing .t-sp-ing{animation:t-sp-ing 9s 1 both;animation-delay:var(--d)}
+.t-sp.is-playing .t-sp-speck{animation:t-sp-speck 9s 1 both;animation-delay:var(--d)}
+.t-sp.is-playing .t-sp-puff{animation:t-sp-puff 9s 1 both}
+.t-sp.is-playing .t-sp-smoke span{animation:t-sp-smoke 9s ease-in-out infinite}
+.t-sp.is-playing .t-sp-smoke span:nth-child(2){animation-delay:-2.2s;left:42%}
+.t-sp.is-playing .t-sp-smoke span:nth-child(3){animation-delay:-4.5s;left:58%}
+.t-sp.is-playing .t-sp-smoke span:nth-child(4){animation-delay:-6.7s;left:47%}
+
+@keyframes t-sp-zoom{
+  0%,30%{transform:scale(1);animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  72%{transform:scale(1.14);animation-timing-function:cubic-bezier(.4,0,.2,1)}
+  84%,100%{transform:scale(1)}
+}
+@keyframes t-sp-cap{
+  0%,16.5%{transform:translateY(0);animation-timing-function:cubic-bezier(.25,.1,.2,1)}
+  21%{transform:translateY(calc((var(--cap-line) - var(--cap-top)) * -88cqw - 2cqw))}
+  83%{transform:translateY(calc((var(--cap-line) - var(--cap-top)) * -88cqw - 2cqw));animation-timing-function:cubic-bezier(.55,0,.35,1)}
+  88%,100%{transform:translateY(0)}
+}
+@keyframes t-sp-stream{
+  0%,21%{transform:scaleY(0);opacity:0;animation-timing-function:cubic-bezier(.2,.7,.25,1)}
+  22.5%{opacity:1}
+  29%{transform:scaleY(1);opacity:1}
+  79%{transform:scaleY(1);opacity:1;animation-timing-function:cubic-bezier(.5,0,.6,1)}
+  85%,100%{transform:scaleY(0);opacity:0}
+}
+@keyframes t-sp-ring{
+  0%,18.5%{opacity:0;transform:scale(.55)}
+  22%{opacity:.95;transform:scale(.75)}
+  30%{opacity:.75;transform:scale(1.3)}
+  34.5%{opacity:0;transform:scale(1.5)}
+  79.5%{opacity:0;transform:scale(1.3)}
+  84%{opacity:.95;transform:scale(.85)}
+  90%,100%{opacity:0;transform:scale(.6)}
+}
+@keyframes t-sp-swirl{to{stroke-dashoffset:-84}}
+@keyframes t-sp-ing{
+  0%,29.5%{opacity:0;transform:translate(0,0) scale(.1) rotate(0deg);animation-timing-function:cubic-bezier(.3,.4,.5,1)}
+  30.5%{opacity:1}
+  33.5%{opacity:1;transform:translate(calc(var(--x) * .15cqw),calc(var(--y) * .55cqw - 4cqw)) scale(.5) rotate(calc(var(--r) * .4));animation-timing-function:cubic-bezier(.15,.75,.25,1)}
+  37.5%{transform:translate(calc(var(--x) * 1.06cqw),calc(var(--y) * 1.06cqw)) scale(1.06) rotate(var(--r));animation-timing-function:ease-in-out}
+  40%{transform:translate(calc(var(--x) * 1cqw),calc(var(--y) * 1cqw)) scale(1) rotate(var(--r));animation-timing-function:ease-in-out}
+  56%{transform:translate(calc(var(--x) * 1.02cqw),calc(var(--y) * 1cqw - 1.4cqw)) scale(1.01) rotate(calc(var(--r) + 4deg));animation-timing-function:ease-in-out}
+  72.5%{opacity:1;transform:translate(calc(var(--x) * 1.03cqw),calc(var(--y) * 1.03cqw - .4cqw)) scale(1.02) rotate(calc(var(--r) + 1deg));animation-timing-function:cubic-bezier(.55,0,.8,.45)}
+  79%{opacity:.25;transform:translate(0,-2cqw) scale(.08) rotate(calc(var(--r) - 35deg))}
+  80%,100%{opacity:0;transform:translate(0,0) scale(.08)}
+}
+@keyframes t-sp-speck{
+  0%,30.5%{opacity:0;transform:translate(0,0) scale(0);animation-timing-function:cubic-bezier(.1,.8,.2,1)}
+  33%{opacity:.9}
+  44%{opacity:.85;transform:translate(calc(var(--x) * 1cqw),calc(var(--y) * 1cqw)) scale(var(--s))}
+  70%{opacity:.5;transform:translate(calc(var(--x) * 1.1cqw),calc(var(--y) * 1.1cqw + 6cqw)) scale(var(--s))}
+  76%,100%{opacity:0;transform:translate(calc(var(--x) * 1.1cqw),calc(var(--y) * 1.1cqw + 8cqw)) scale(var(--s))}
+}
+@keyframes t-sp-puff{
+  0%,85.5%{opacity:0;transform:translateY(2cqw) scale(.4)}
+  88%{opacity:.9;transform:translateY(0) scale(.8)}
+  95%,100%{opacity:0;transform:translateY(-8cqw) scale(1.6)}
+}
+@keyframes t-sp-smoke{
+  0%{opacity:0;transform:translate(0,6%) scale(.8)}
+  35%{opacity:.8}
+  100%{opacity:0;transform:translate(3%,-34%) scale(1.4)}
+}
+
+/* reduced motion: one still frame with the bouquet open */
+@media (prefers-reduced-motion:reduce){
+  .t-sp .t-sp-ing{animation:none!important;opacity:1;transform:translate(calc(var(--x) * 1cqw),calc(var(--y) * 1cqw)) rotate(var(--r))}
+  .t-sp .t-sp-cap{animation:none!important;transform:translateY(calc((var(--cap-line) - var(--cap-top)) * -88cqw - 2cqw))}
+  .t-sp .t-sp-stream{animation:none!important;transform:none;opacity:1}
+  .t-sp .t-sp-scene,.t-sp .t-sp-ring,.t-sp .t-sp-ribbon,.t-sp .t-sp-speck,.t-sp .t-sp-puff,.t-sp .t-sp-smoke span{animation:none!important}
+}
+
+/* the neck anchors are zero-width, so the global max-width:100% on svg/img must not apply here */
+.t-sp svg,.t-sp .t-sp-ing img{max-width:none}

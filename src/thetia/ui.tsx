@@ -1,7 +1,8 @@
 import { useState, type CSSProperties } from 'react'
+import { useMoney } from './currency'
 import { Link } from 'react-router-dom'
 import { Heart } from 'lucide-react'
-import { accordInfo, accords, english, story, familyEn, familyLabel, forEn, forLabel, kindEn, kinds, money, priceText } from './catalog'
+import { accordInfo, accords, english, story, familyEn, familyLabel, forEn, forLabel, kindEn, kinds } from './catalog'
 import type { Accord, Family, For, Item, Kind } from './catalog'
 import { useLang } from './i18n'
 import { useWish } from './bag'
@@ -68,6 +69,7 @@ export function HeartButton({ slug, label }: { slug: string; label: string }) {
 }
 
 export function ProductCard({ item }: { item: Item }) {
+  const { money, priceText } = useMoney()
   const { to } = useLang()
   const tx = useText()
   const options = item.variants?.filter(v => v.enabled) ?? []

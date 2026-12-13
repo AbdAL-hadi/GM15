@@ -1,15 +1,15 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useMoney } from './currency'
 import type { CSSProperties } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
-import { Play } from 'lucide-react'
-import { accords, money } from './catalog'
+import { accords } from './catalog'
 import { useCatalog } from './catalogStore'
 import type { Accord, Item } from './catalog'
 import { useBag } from './bag'
 import { useLang } from './i18n'
 import { AccordBars, useText } from './ui'
 
-import { GlassDefs, level, mixHex, refillBuilderId, shade, tint } from './RefillWall'
+import { GlassDefs, mixHex, refillBuilderId, shade, tint } from './RefillWall'
 
 const refillPrice = (p: number) => Math.round(p * .7)
 
@@ -28,7 +28,6 @@ export default function Refill() {
     <GlassDefs />
     {activeA ? <Builder a={activeA} b={activeB} setA={setA} setB={setB} /> : <p className="t-section t-empty">{t('refillEmpty')}</p>}
     <ReturnBottle />
-    <Film />
   </>
 }
 
@@ -45,6 +44,7 @@ function blendAccords(a: Item, b: Item | null, ratio: number): [Accord, number][
 
 interface BuilderProps { a: string; b: string | null; setA: (s: string) => void; setB: (s: string | null) => void }
 function Builder({ a, b, setA, setB }: BuilderProps) {
+  const { money } = useMoney()
   const builder = useRef<HTMLElement>(null)
   const { hash, key } = useLocation()
   useLayoutEffect(() => {
@@ -156,7 +156,7 @@ function Builder({ a, b, setA, setB }: BuilderProps) {
           <strong dir="ltr">{money(price)}</strong>
           <button className="t-btn t-btn-wide" onClick={() => { add({ slug: a, size: sz.label, price, title: `${label} · THETIA`, detail }); setOpen(true) }}>{t('addBlend')}</button>
         </div>
-        <p className="t-muted t-small">{B ? t('blendFee') : t('priceNote')}</p>
+        <p className="t-muted t-small">{B ? t('blendFee', { fee: money(10) }) : t('priceNote')}</p>
         <p className="t-sr" aria-live="polite">{pk(`${label}: ${detail}`, `${label}: ${detail}`)}</p>
       </div>
     </div>
@@ -166,6 +166,7 @@ function Builder({ a, b, setA, setB }: BuilderProps) {
 /* ---------- bring your bottle back ---------- */
 
 function ReturnBottle() {
+  const { money } = useMoney()
   const { getItem, perfumes } = useCatalog()
   const { t } = useLang()
   const sample = getItem('jawa') ?? perfumes[0]
@@ -181,20 +182,5 @@ function ReturnBottle() {
   </section>
 }
 
-/* ---------- behind the scenes (placeholder until the real film arrives) ---------- */
-
-export function Film() {
-  const { perfumes } = useCatalog()
-  const { t } = useLang()
-  return <section className="t-section t-film">
-    <h2 className="t-h2">{t('filmTitle')}</h2>
-    <p className="t-lead">{t('filmLead')}</p>
-    <div className="t-film-frame t-frame" role="img" aria-label={t('filmSoon')}>
-      <div className="t-film-wall" aria-hidden="true">{perfumes.slice(0, 9).map(p => <span key={p.slug} style={{ '--c': tint(p), '--h': `${level(p.slug)}%` } as CSSProperties} />)}</div>
-      <span className="t-film-play"><Play size={26} fill="currentColor" /></span>
-      <span className="t-film-soon">{t('filmSoon')}</span>
-    </div>
-  </section>
-}
 
 export { refillPrice }

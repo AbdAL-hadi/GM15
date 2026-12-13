@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
-import { kinds } from './catalog'
+import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
+import { bestSellers, kinds } from './catalog'
 import { useCatalog } from './catalogStore'
-import type { Family } from './catalog'
+import type { Item } from './catalog'
 import { useLang } from './i18n'
 import { ProductCard, useText } from './ui'
 import NotesWheel from './NotesWheel'
@@ -18,16 +18,12 @@ export default function Home() {
     <HomeSnow />
     <BrandVideoHero />
     <Categories />
-    <Collection />
-    <section className="t-section t-wheel-section">
+    <BestSellers />
+    <WinterEdition />
+    <section className="t-section t-wheel-section" id="notes-wheel">
       <h2 className="t-h2">{t('wheelTitle')}</h2>
       <p className="t-lead">{t('wheelLead')}</p>
       <NotesWheel />
-    </section>
-    <section className="t-section t-refill-band">
-      <h2 className="t-h2">{t('refillBand')}</h2>
-      <p className="t-lead">{t('refillBandText')}</p>
-      <p className="t-center"><Link to={to('/refill')} className="t-btn">{t('openRefill')}</Link></p>
     </section>
     <RefillWall />
     <MadeInPalestine />
@@ -44,9 +40,9 @@ function BrandVideoHero() {
   const { t } = useLang()
   const video = useRef<HTMLVideoElement>(null)
   const banner = useRef<HTMLImageElement>(null)
-  const attemptedAutoplay = useRef(false)
   const [playback, setPlayback] = useState<'paused' | 'playing' | 'ended'>('paused')
   const [muted, setMuted] = useState(true)
+  const [reducedMotion] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [bannerReady, setBannerReady] = useState(false)
   const [selectedMedia, setSelectedMedia] = useState<'video' | 'image'>('video')
   const showBanner = selectedMedia === 'image' && bannerReady
@@ -62,12 +58,18 @@ function BrandVideoHero() {
   }, [])
 
   useEffect(() => {
-    if (attemptedAutoplay.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    attemptedAutoplay.current = true
-    void video.current?.play().catch(() => {
-      // The play button remains available when the browser blocks autoplay.
-    })
-  }, [])
+    const player = video.current
+    if (!player || reducedMotion) return
+    // Browsers only autoplay muted video. React sets `muted` as a property after mount, so a first visit
+    // (usually the Arabic home page) could call play() before the video counted as muted and get blocked.
+    player.muted = true
+    player.defaultMuted = true
+    const tryPlay = () => { void player.play().catch(() => { /* the play button stays available */ }) }
+    tryPlay()
+    // If the first attempt came before the video had data, try once more when it can play.
+    player.addEventListener('canplay', tryPlay, { once: true })
+    return () => player.removeEventListener('canplay', tryPlay)
+  }, [reducedMotion])
 
   const selectVideo = () => {
     const player = video.current
@@ -95,6 +97,7 @@ function BrandVideoHero() {
       width={640}
       height={360}
       muted={muted}
+      autoPlay={!reducedMotion}
       playsInline
       preload="metadata"
       aria-label={t('heroVideo')}
@@ -142,19 +145,52 @@ function Categories() {
   </section>
 }
 
-const filters: (Family | 'all')[] = ['all', 'floral', 'citrus', 'sweet', 'vanilla', 'oud', 'fresh', 'spicy']
+/* Seasonal photos from THETIA's own homepage carousel (December 2026). */
+const WINTER = [
+  { src: 'https://thetia.shop/wp-content/uploads/2026/12/width_1254-1.webp', title: 'winterFrost', text: 'winterFrostText' },
+  { src: 'https://thetia.shop/wp-content/uploads/2026/08/IMG_7621-removebg-preview-1.png', title: 'winterHoney', text: 'winterHoneyText' },
+] as const
 
-function Collection() {
-  const { items, perfumes } = useCatalog()
+function WinterEdition() {
   const { t, to } = useLang()
-  const tx = useText()
-  const [f, setF] = useState<Family | 'all'>('all')
-  const list = f === 'all' ? perfumes : perfumes.filter(p => p.families.includes(f))
-  return <section className="t-section">
-    <h2 className="t-h2">{t('collection')}</h2>
-    <div className="t-chips" role="group" aria-label={t('family')}>{filters.map(x =>
-      <button key={x} aria-pressed={f === x} onClick={() => setF(x)}>{x === 'all' ? t('all') : tx.family(x)}</button>)}</div>
-    <div className="t-grid">{list.map(p => <ProductCard key={p.slug} item={p} />)}</div>
-    <p className="t-center"><Link to={to('/shop')} className="t-btn t-btn-line">{t('viewAll', { n: items.length })}</Link></p>
+  return <section className="t-section t-winter" aria-labelledby="winter-title">
+    <h2 className="t-h2" id="winter-title">{t('winterTitle')}</h2>
+    <p className="t-lead">{t('winterLead')}</p>
+    <div className="t-winter-grid">{WINTER.map(w => <figure key={w.src} className="t-winter-item">
+      <img src={w.src} alt={t(w.title)} loading="lazy" />
+      <figcaption><b>{t(w.title)}</b><span>{t(w.text)}</span></figcaption>
+    </figure>)}</div>
+    <p className="t-center"><Link to={to('/shop')} className="t-btn">{t('shopWinter')}</Link></p>
+  </section>
+}
+
+/* THETIA's best sellers, in the live site's order, as one row that scrolls sideways. */
+function BestSellers() {
+  const { getItem } = useCatalog()
+  const { t, to, dir } = useLang()
+  const row = useRef<HTMLDivElement>(null)
+  const list = bestSellers.map(getItem).filter(Boolean) as Item[]
+  const [edge, setEdge] = useState({ start: true, end: false })
+  const update = () => {
+    const el = row.current; if (!el) return
+    const x = Math.abs(el.scrollLeft), max = el.scrollWidth - el.clientWidth
+    setEdge({ start: x < 4, end: x > max - 4 })
+  }
+  useEffect(() => { update() }, [list.length])
+  // Move one screen of cards; in Arabic the row runs right to left, so "next" goes left.
+  const move = (d: 1 | -1) => { const el = row.current; if (el) el.scrollBy({ left: d * (dir === 'rtl' ? -1 : 1) * el.clientWidth * .85, behavior: 'smooth' }) }
+  const Prev = dir === 'rtl' ? ChevronRight : ChevronLeft
+  const Next = dir === 'rtl' ? ChevronLeft : ChevronRight
+  if (!list.length) return null
+  return <section className="t-section t-best" aria-labelledby="best-title">
+    <h2 className="t-h2" id="best-title">{t('bestSellers')}</h2>
+    <div className="t-best-wrap">
+      <button type="button" className="t-best-arrow is-prev" aria-label={t('prev')} disabled={edge.start} onClick={() => move(-1)}><Prev size={22} /></button>
+      <div className="t-best-row" ref={row} onScroll={update} tabIndex={0} aria-label={t('bestSellers')}>
+        {list.map(p => <div key={p.slug} className="t-best-item"><ProductCard item={p} /></div>)}
+      </div>
+      <button type="button" className="t-best-arrow is-next" aria-label={t('next')} disabled={edge.end} onClick={() => move(1)}><Next size={22} /></button>
+    </div>
+    <p className="t-center"><Link to={to('/shop')} className="t-btn t-btn-line">{t('showAll')}</Link></p>
   </section>
 }

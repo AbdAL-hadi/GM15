@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMoney } from './currency'
 import { Link } from 'react-router-dom'
-import { priceText } from './catalog'
 import { useCatalog } from './catalogStore'
 import { useInventory } from './inventoryStore'
 import { useLang } from './i18n'
@@ -27,6 +27,7 @@ function OptionImage({ image, language, previewUrl }: { image: QuizImage; langua
   return previewUrl || url ? <img className="t-quiz-option-image" src={previewUrl || url} alt={language === 'ar' ? image.altAr : image.altEn || image.altAr} /> : null
 }
 export default function Quiz({ definition: previewDefinition, preview = false, language, onResults, imagePreviews }: { definition?: QuizDefinition; preview?: boolean; language?: 'ar' | 'en'; onResults?: (results: QuizMatch[]) => void; imagePreviews?: Map<string, string> } = {}) {
+  const { priceText } = useMoney()
   const experience = useExperience()
   const { perfumes } = useCatalog()
   const inventory = useInventory()
