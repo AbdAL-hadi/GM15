@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
+import { useMoney } from './currency'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Heart, LogOut, MapPin, Package, User } from 'lucide-react'
-import { money } from './catalog'
 import { useCatalog } from './catalogStore'
 import { useBag, useWish } from './bag'
 import { useLang } from './i18n'
@@ -44,6 +44,7 @@ function SignIn({ onDone }: { onDone: (p: Profile) => void }) {
 
 type Tab = 'profile' | 'orders' | 'addresses'
 function Dashboard({ user, setUser }: { user: Profile; setUser: (p: Profile | null) => void }) {
+  const { money } = useMoney()
   const { getItem } = useCatalog()
   const { t, to } = useLang()
   const tx = useText()

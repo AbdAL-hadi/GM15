@@ -13,7 +13,6 @@ const Refill = lazy(() => import('./thetia/Refill'))
 const Story = lazy(() => import('./thetia/Story'))
 const Contact = lazy(() => import('./thetia/Contact'))
 const Account = lazy(() => import('./thetia/Account'))
-const NotesWheel = lazy(() => import('./thetia/NotesWheel'))
 const AdminLayout = lazy(() => import('./admin/AdminLayout'))
 const AdminLogin = lazy(() => import('./admin/AdminLogin'))
 const AdminPage = lazy(() => import('./admin/AdminPage'))
@@ -25,13 +24,10 @@ const AdminOrderDetail = lazy(() => import('./admin/AdminOrderDetail'))
 const AdminAnalytics = lazy(() => import('./admin/AdminAnalytics'))
 const AdminExperience = lazy(() => import('./admin/AdminExperience'))
 
-function NotesPage() {
-  const { t } = useLang()
-  return <section className="t-section t-wheel-section">
-    <h1 className="t-h2">{t('wheel')}</h1>
-    <p className="t-lead">{t('wheelLead')}</p>
-    <NotesWheel />
-  </section>
+/* The notes wheel now lives only on the home page; old /notes links land on that section. */
+function NotesRedirect() {
+  const { to } = useLang()
+  return <Navigate to={`${to('/')}#notes-wheel`} replace />
 }
 
 function Loading() {
@@ -53,7 +49,7 @@ const pages = <>
   <Route path="shop" element={<Shop />} />
   <Route path="p/:slug" element={<Product />} />
   <Route path="choose" element={<Quiz />} />
-  <Route path="notes" element={<NotesPage />} />
+  <Route path="notes" element={<NotesRedirect />} />
   <Route path="wishlist" element={<Wishlist />} />
   <Route path="refill" element={<Refill />} />
   <Route path="story" element={<Story />} />

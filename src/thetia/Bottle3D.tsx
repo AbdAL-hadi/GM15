@@ -63,7 +63,7 @@ function NoteBurst({ notes, open, top, reduced }: { notes: BurstNote[]; open: bo
       el.style.transform = `scale(${(.35 + out * .65) * (1 - fade * .25)})`
     })
   })
-  return <>{list.map((n, k) => <group key={n.label} ref={el => { groups.current[k] = el }} position={[0, top, 0]}>
+  return <><Html><span hidden /></Html>{list.map((n, k) => <group key={n.label} ref={el => { groups.current[k] = el }} position={[0, top, 0]}>
     <Html center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
       <div ref={el => { cards.current[k] = el }} className="t-float-note" style={{ opacity: 0 }}>
         <span style={{ background: n.tint }}>{n.src && <img src={n.src} alt="" />}</span>

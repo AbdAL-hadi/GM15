@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
-import { english, items as seedItems, story, type Item, type Kind } from './catalog'
+import { english, items as seedItems, newArrivals, story, type Item, type Kind } from './catalog'
 import { migratePhoto, migrateSizes, toSizes, validateVariants, type ProductPhoto, type Variant } from './variants'
 import { deleteImages, getImage, putImages } from './imageStore'
 import { migrateScentNotes, scentNotesToLegacy, validateScentNotes, type ScentNote } from './scentContent'
@@ -35,6 +35,12 @@ const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const seed = (): ManagedProduct[] => seedItems.map(item => ({ slug: item.slug, name: item.name, nameEn: english[item.slug]?.name ?? item.latin, kind: item.kind, description: item.description, descriptionEn: english[item.slug]?.description ?? '', taglineAr: item.taglineAr ?? '', taglineEn: item.tagline ?? '', storyAr: story[item.slug]?.ar ?? '', storyEn: story[item.slug]?.en ?? '', scentNotes: migrateScentNotes(item), status: 'published', updatedAt: null, data: item, variants: migrateSizes(item), gallery: migratePhoto(item) }))
 const upgrade = (rows: ManagedProduct[]): ManagedProduct[] => rows.map(row => ({ ...row, variants: Array.isArray(row.variants) ? row.variants : row.data ? migrateSizes(row.data) : [], gallery: Array.isArray(row.gallery) ? row.gallery : row.data ? migratePhoto(row.data) : [], taglineAr: typeof row.taglineAr === 'string' ? row.taglineAr : row.data?.taglineAr ?? '', taglineEn: typeof row.taglineEn === 'string' ? row.taglineEn : row.data?.tagline ?? '', storyAr: typeof row.storyAr === 'string' ? row.storyAr : story[row.slug]?.ar ?? '', storyEn: typeof row.storyEn === 'string' ? row.storyEn : story[row.slug]?.en ?? '', scentNotes: Array.isArray(row.scentNotes) ? row.scentNotes : row.data ? migrateScentNotes(row.data) : [] }))
 
+/* A browser that saved the catalogue before a new product launched still gets the new product. */
+const withNewArrivals = (rows: ManagedProduct[]): ManagedProduct[] => {
+  const missing = seed().filter(row => newArrivals.includes(row.slug) && !rows.some(x => x.slug === row.slug))
+  return missing.length ? [...missing, ...rows] : rows
+}
+
 function valid(value: unknown): value is ManagedProduct[] {
   if (!Array.isArray(value) || !value.every(x => x && typeof x === 'object')) return false
   const rows = value as ManagedProduct[]
@@ -50,7 +56,8 @@ const parseStored = (raw: string | null): ManagedProduct[] | null => {
 export function restore(raw: string | null): ManagedProduct[] { return parseStored(raw) ?? seed() }
 
 const persistedRaw = (() => { try { return localStorage.getItem(key) } catch { return null } })()
-const parsedSnapshot = parseStored(persistedRaw)
+const storedSnapshot = parseStored(persistedRaw)
+const parsedSnapshot = storedSnapshot && withNewArrivals(storedSnapshot)
 let unreadableStorage = persistedRaw !== null && parsedSnapshot === null
 let snapshot: ManagedProduct[] = parsedSnapshot ?? seed()
 const listeners = new Set<() => void>()

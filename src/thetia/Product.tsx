@@ -1,8 +1,8 @@
 import { Component, lazy, Suspense, useRef, useState } from 'react'
+import { useMoney } from './currency'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Minus, Plus, RotateCw, SprayCan, Box, PackageOpen, Droplet, Hand, Image as ImageIcon, Video, Play, Pause } from 'lucide-react'
-import { money } from './catalog'
 import { useCatalog } from './catalogStore'
 import type { Item } from './catalog'
 import { useBag } from './bag'
@@ -15,6 +15,9 @@ import { enabledVariants, migrateSizes } from './variants'
 import { useInventory, stockFor } from './inventoryStore'
 import { canAddStandardLine } from './bagRules'
 import { localizedText, migrateScentNotes, type ScentNote } from './scentContent'
+import { scentSequences } from './scentSequenceConfig'
+
+const ScentPhoto = lazy(() => import('./ScentPhoto'))
 
 const Bottle3D = lazy(() => import('./Bottle3D'))
 
@@ -36,6 +39,7 @@ export default function Product() {
 }
 
 function ProductView({ item }: { item: Item }) {
+  const { money } = useMoney()
   const { items } = useCatalog()
   const { add, setOpen, lines } = useBag()
   const inventory = useInventory()
@@ -55,8 +59,12 @@ function ProductView({ item }: { item: Item }) {
   const [open, setOpenCap] = useState(false)
   const [spray, setSpray] = useState(0)
   const [spin, setSpin] = useState(false)
+  // The brand's scent transition plays on the product photo for the perfumes that have one (being tested on two).
+  const seqConfig = item.kind === 'perfume' ? scentSequences[item.slug] : undefined
+  const [seqRun, setSeqRun] = useState(0)
   const [refill, setRefill] = useState(false)
-  const has3d = item.notes.length > 0 && item.shape !== null && item.liquid !== null && item.kind !== 'package' && item.kind !== 'hoodie'
+  // Creams always get the 3D tube so shoppers can open it and squeeze some out, even without listed notes.
+  const has3d = (item.notes.length > 0 || item.kind === 'cream') && item.shape !== null && item.liquid !== null && item.kind !== 'package' && item.kind !== 'hoodie'
   const hasVideo = item.slug === 'shams'
   const isPerfume = item.kind === 'perfume'
   const related = items.filter(i => i.slug !== item.slug && i.kind === item.kind && i.families.some(f => item.families.includes(f))).slice(0, 4)
@@ -75,6 +83,14 @@ function ProductView({ item }: { item: Item }) {
     setView(next)
   }
   const to3d = () => showMedia('3d')
+  const viewPerfume = () => {
+    if (view !== 'photo') { setSpin(false); showMedia('photo'); return }
+    if (hasVideo) {
+      const player = productVideo.current
+      if (player) { player.muted = false; player.currentTime = 0 }
+      showMedia('video')
+    } else { setOpenCap(false); setSpin(true); to3d() }
+  }
   const price = variant ? (refill ? Math.round(variant.price * .7) : variant.price) : 0
   const knownStock = variant && !refill ? stockFor(inventory, item.slug, variant.id).quantity : null
   const canAdd = !!variant && (refill || canAddStandardLine(lines, inventory, item.slug, variant.id, qty))
@@ -84,7 +100,12 @@ function ProductView({ item }: { item: Item }) {
   const hasStages = tiers.some(([stage]) => stage !== 'notes')
   const burstNotes = scentNotes.filter((n, index) => scentNotes.findIndex(x => x.id === n.id) === index)
   const photoSrc = activePhoto?.url || item.image
-  const photo = <img src={photoSrc} alt={(item.nameEn && document.documentElement.lang === 'en' ? activePhoto?.altEn : activePhoto?.altAr) || name} className="t-pdp-photo" />
+  const photoAlt = (item.nameEn && document.documentElement.lang === 'en' ? activePhoto?.altEn : activePhoto?.altAr) || name
+  const plainPhoto = <img src={photoSrc} alt={photoAlt} className="t-pdp-photo" />
+  // On the main photo of a perfume with a scent transition, the real bottle opens and its notes rise out of it.
+  const photo = seqConfig && photoIndex === 0 && photoSrc === item.image
+    ? <Suspense fallback={plainPhoto}><ScentPhoto item={item} config={seqConfig} alt={photoAlt} run={seqRun} /></Suspense>
+    : plainPhoto
 
   return <>
     <nav className="t-crumbs" aria-label={t('crumbs')}><Link to={to('/')}>{t('home')}</Link> / <Link to={to('/shop')}>{t('shop')}</Link> / <span>{name}</span></nav>
@@ -95,16 +116,15 @@ function ProductView({ item }: { item: Item }) {
           {hasVideo && <video
             ref={productVideo}
             className="t-pdp-video"
-            src="/products/shams-showcase.mp4"
+            src="/products/shams-video.mp4"
             poster={photoSrc}
             preload="none"
             playsInline
-            muted
             hidden={view !== 'video' || videoFailed}
             aria-label={t('productVideoLabel', { name })}
             onPlaying={event => { if (!event.currentTarget.paused) setVideoPlayback('playing') }}
             onPause={event => { if (!event.currentTarget.ended) setVideoPlayback('paused') }}
-            onEnded={() => setVideoPlayback('ended')}
+            onEnded={() => { setVideoPlayback('ended'); setView('photo') }}
             onError={() => setVideoFailed(true)}
           />}
           {view === 'video' && !videoFailed && <button
@@ -126,7 +146,14 @@ function ProductView({ item }: { item: Item }) {
           </Boundary>}
           {view === '3d' && <p className="t-pdp-hint">{t('dragHint')}</p>}
         </div>
-        {(has3d || hasVideo) && <div className="t-pdp-tools" role="group" aria-label={t('viewTools')}>
+        {seqConfig ? <div className="t-pdp-tools">
+          <button type="button" className="t-pdp-play-scent" onClick={() => { setPhotoIndex(0); showMedia('photo'); setSeqRun(n => n + 1) }}><Play size={16} aria-hidden="true" />{t('playScent')}</button>
+        </div> : isPerfume && (has3d || hasVideo) ? <div className="t-pdp-tools">
+          {/* One button per perfume: its own film when it has one (with sound), otherwise the turning 3D bottle. */}
+          <button type="button" className="t-pdp-play-scent" aria-pressed={view !== 'photo'} onClick={viewPerfume}>
+            {view !== 'photo' ? <><ImageIcon size={16} aria-hidden="true" />{t('photo')}</> : <><Play size={16} aria-hidden="true" />{t('viewPerfume')}</>}
+          </button>
+        </div> : (has3d || hasVideo) && <div className="t-pdp-tools" role="group" aria-label={t('viewTools')}>
           <button type="button" aria-pressed={view === 'photo'} onClick={() => showMedia('photo')}><ImageIcon size={16} aria-hidden="true" />{t('photo')}</button>
           {hasVideo && <button type="button" aria-pressed={view === 'video'} onClick={() => showMedia('video')}><Video size={16} aria-hidden="true" />{t('heroMediaVideo')}</button>}
           {has3d && <>

@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Instagram } from 'lucide-react'
 import { brand } from './catalog'
@@ -33,6 +34,34 @@ export default function Story() {
   </>
 }
 
+/* Right-to-left words set around an arc of the stamp. Each word is ordinary SVG text (so Arabic shaping
+   is never broken), measured once rendered, then placed and turned to follow the circle.
+   "top" reads along the top edge, "bottom" reads upright along the bottom edge. */
+function ArcWords({ text, r, side }: { text: string; r: number; side: 'top' | 'bottom' }) {
+  const words = text.split(' ')
+  const refs = useRef<(SVGTextElement | null)[]>([])
+  const [widths, setWidths] = useState<number[] | null>(null)
+  useLayoutEffect(() => {
+    const measure = () => setWidths(refs.current.map(el => el?.getComputedTextLength() ?? 0))
+    measure()
+    void document.fonts?.ready.then(measure)
+  }, [text])
+  const gap = 5
+  const total = widths ? widths.reduce((a, w) => a + w, 0) + gap * (words.length - 1) : 0
+  let used = 0
+  return <g className="t-stamp-ring is-ar">{words.map((w, i) => {
+    const width = widths?.[i] ?? 0
+    // first word sits on the right; angle in radians from the top (or bottom) centre, positive = right
+    const a = (total / 2 - used - width / 2) / r
+    used += width + gap
+    const x = 100 + r * Math.sin(a)
+    const y = side === 'top' ? 100 - r * Math.cos(a) : 100 + r * Math.cos(a)
+    const deg = (side === 'top' ? a : -a) * 180 / Math.PI
+    return <text key={i} ref={el => { refs.current[i] = el }} x={x} y={y} textAnchor="middle" dominantBaseline={side === 'top' ? 'alphabetic' : 'hanging'}
+      transform={`rotate(${deg} ${x} ${y})`} direction="rtl" opacity={widths ? 1 : 0}>{w}</text>
+  })}</g>
+}
+
 export function MadeInPalestine() {
   const { t, lang } = useLang()
   const ar = lang === 'ar'
@@ -48,8 +77,13 @@ export function MadeInPalestine() {
         </defs>
         <circle cx="100" cy="100" r="96" className="t-stamp-line" />
         <circle cx="100" cy="100" r="60" className="t-stamp-line" />
-        <text className={`t-stamp-ring${ar ? ' is-ar' : ''}`} direction={ar ? 'rtl' : 'ltr'}><textPath href="#stamp-top" startOffset="50%" textAnchor="middle">{topLine}</textPath></text>
-        <text className={`t-stamp-ring${ar ? ' is-ar' : ''}`} direction={ar ? 'rtl' : 'ltr'}><textPath href="#stamp-bottom" startOffset="50%" textAnchor="middle">{bottomLine}</textPath></text>
+        {ar
+          // Arabic: whole words placed around the circle, so letters stay joined in every browser.
+          ? <><ArcWords text={topLine} r={76} side="top" /><ArcWords text={bottomLine} r={73} side="bottom" /></>
+          : <>
+            <text className="t-stamp-ring" direction="ltr"><textPath href="#stamp-top" startOffset="50%" textAnchor="middle">{topLine}</textPath></text>
+            <text className="t-stamp-ring" direction="ltr"><textPath href="#stamp-bottom" startOffset="50%" textAnchor="middle">{bottomLine}</textPath></text>
+          </>}
         <circle cx="21" cy="100" r="2" /><circle cx="179" cy="100" r="2" />
         <text x="100" y="96" textAnchor="middle" className="t-stamp-brand">THETIA</text>
         <text x="100" y="118" textAnchor="middle" className={`t-stamp-sub${ar ? ' is-ar' : ''}`}>{ar ? 'فلسطين' : 'PALESTINE'}</text>
