@@ -41,6 +41,7 @@ const dict = {
   bestSeller: ['الأكثر مبيعا', 'Best seller'],
   bestSellers: ['الأكثر مبيعا', 'Best sellers'],
   playScent: ['شغّل حركة العطر', 'Play the scent'],
+  viewPerfume: ['شاهد العطر', 'View the perfume'],
   winterTitle: ['إصدار الشتاء', 'Winter edition'],
   winterLead: ['زجاجات ذاتية بثوب الموسم، من صور متجرنا.', 'THETIA bottles dressed for the season, from our shop’s own photos.'],
   winterFrost: ['غطاء من الصقيع', 'A cap of frost'],

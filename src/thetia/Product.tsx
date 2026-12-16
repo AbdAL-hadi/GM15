@@ -83,6 +83,14 @@ function ProductView({ item }: { item: Item }) {
     setView(next)
   }
   const to3d = () => showMedia('3d')
+  const viewPerfume = () => {
+    if (view !== 'photo') { setSpin(false); showMedia('photo'); return }
+    if (hasVideo) {
+      const player = productVideo.current
+      if (player) { player.muted = false; player.currentTime = 0 }
+      showMedia('video')
+    } else { setOpenCap(false); setSpin(true); to3d() }
+  }
   const price = variant ? (refill ? Math.round(variant.price * .7) : variant.price) : 0
   const knownStock = variant && !refill ? stockFor(inventory, item.slug, variant.id).quantity : null
   const canAdd = !!variant && (refill || canAddStandardLine(lines, inventory, item.slug, variant.id, qty))
@@ -108,16 +116,15 @@ function ProductView({ item }: { item: Item }) {
           {hasVideo && <video
             ref={productVideo}
             className="t-pdp-video"
-            src="/products/shams-showcase.mp4"
+            src="/products/shams-video.mp4"
             poster={photoSrc}
             preload="none"
             playsInline
-            muted
             hidden={view !== 'video' || videoFailed}
             aria-label={t('productVideoLabel', { name })}
             onPlaying={event => { if (!event.currentTarget.paused) setVideoPlayback('playing') }}
             onPause={event => { if (!event.currentTarget.ended) setVideoPlayback('paused') }}
-            onEnded={() => setVideoPlayback('ended')}
+            onEnded={() => { setVideoPlayback('ended'); setView('photo') }}
             onError={() => setVideoFailed(true)}
           />}
           {view === 'video' && !videoFailed && <button
@@ -141,6 +148,11 @@ function ProductView({ item }: { item: Item }) {
         </div>
         {seqConfig ? <div className="t-pdp-tools">
           <button type="button" className="t-pdp-play-scent" onClick={() => { setPhotoIndex(0); showMedia('photo'); setSeqRun(n => n + 1) }}><Play size={16} aria-hidden="true" />{t('playScent')}</button>
+        </div> : isPerfume && (has3d || hasVideo) ? <div className="t-pdp-tools">
+          {/* One button per perfume: its own film when it has one (with sound), otherwise the turning 3D bottle. */}
+          <button type="button" className="t-pdp-play-scent" aria-pressed={view !== 'photo'} onClick={viewPerfume}>
+            {view !== 'photo' ? <><ImageIcon size={16} aria-hidden="true" />{t('photo')}</> : <><Play size={16} aria-hidden="true" />{t('viewPerfume')}</>}
+          </button>
         </div> : (has3d || hasVideo) && <div className="t-pdp-tools" role="group" aria-label={t('viewTools')}>
           <button type="button" aria-pressed={view === 'photo'} onClick={() => showMedia('photo')}><ImageIcon size={16} aria-hidden="true" />{t('photo')}</button>
           {hasVideo && <button type="button" aria-pressed={view === 'video'} onClick={() => showMedia('video')}><Video size={16} aria-hidden="true" />{t('heroMediaVideo')}</button>}
