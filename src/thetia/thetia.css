@@ -425,6 +425,13 @@
 .t-story-hero{max-width:900px;margin:0 auto;padding:90px 6% 40px;text-align:center}
 .t-story-hero h1{font:400 clamp(30px,4vw,54px)/1.15 var(--type-body);letter-spacing:var(--tracking-page);text-transform:uppercase;margin:0 0 22px}
 .t-story-intro{font-size:16px;font-weight:300;line-height:30px;letter-spacing:var(--tracking-body);color:var(--soft);max-width:60ch;margin:0 auto}
+.t-founder-film{width:min(720px,calc(100% - 48px));margin:0 auto clamp(24px,5vw,60px);text-align:center}
+.t-founder-film h2{font:400 clamp(18px,2.2vw,24px)/1.4 var(--type-body);margin:0 0 16px}
+.t-founder-film video,.t-founder-film-play{display:block;width:100%;aspect-ratio:16/9;background:#111;color:#fff}
+.t-founder-film-play{position:relative;padding:0;border:0;cursor:pointer}
+.t-founder-film-play img{display:block;width:100%;height:auto}
+.t-founder-film-play span{display:grid;place-items:center;position:absolute;inset:0;margin:auto;width:56px;height:56px;border:1px solid #fff;border-radius:50%;background:#111b}
+.t-founder-film-play:hover span,.t-founder-film-play:focus-visible span{background:#111}
 .t-chapters{list-style:none;margin:0 auto;padding:30px 6% 40px;max-width:1100px;display:grid;gap:clamp(40px,7vw,90px)}
 .t-chapter{display:grid;grid-template-columns:auto 1fr 1fr;gap:clamp(20px,4vw,60px);align-items:center}
 .t-chapter:nth-child(even) .t-chapter-img{order:-1}

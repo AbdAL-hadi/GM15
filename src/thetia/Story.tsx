@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Instagram } from 'lucide-react'
+import { Instagram, Play } from 'lucide-react'
 import { useSite, useBrand } from './siteContent'
 import { useCatalog } from './catalogStore'
 import type { Key } from './i18n'
@@ -14,6 +14,23 @@ const chapters: { t: Key; p: Key; img: string }[] = [
   { t: 'ch4t', p: 'ch4', img: 'shams' },
 ]
 
+function FounderFilm() {
+  const { pick } = useLang()
+  const [playing, setPlaying] = useState(false)
+  const title = pick('تيما تحكي قصة ذاتية', 'Tima tells the story of THETIA')
+  return <section className="t-founder-film" id="founder-film" aria-labelledby="founder-film-title">
+    <h2 id="founder-film-title">{title}</h2>
+    {playing
+      ? <video autoPlay playsInline controls preload="metadata" poster="/story/tima.webp"
+          src="/story/tima.mp4" aria-label={title} ref={node => node?.focus()} />
+      : <button type="button" className="t-founder-film-play" onClick={() => setPlaying(true)}
+          aria-label={pick('شاهد فيديو قصة ذاتية', 'Watch the THETIA story')}>
+          <img src="/story/tima.webp" width={960} height={540} alt="" />
+          <span aria-hidden="true"><Play size={24} fill="currentColor" /></span>
+        </button>}
+  </section>
+}
+
 export default function Story() {
   const { getItem } = useCatalog()
   const { lang, t, to } = useLang()
@@ -24,6 +41,7 @@ export default function Story() {
       <h1>{copy.storyHero || t('storyHero')}</h1>
       <p className="t-story-intro">{copy.storyIntro || t('storyIntro')}</p>
     </section>
+    <FounderFilm />
     <ol className="t-chapters">{chapters.map((c, k) => <li key={c.t} className="t-chapter">
       <span className="t-chapter-num" aria-hidden="true">{String(k + 1).padStart(2, '0')}</span>
       <div className="t-chapter-text"><h2>{t(c.t)}</h2><p>{t(c.p)}</p></div>
