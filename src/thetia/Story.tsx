@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Instagram } from 'lucide-react'
-import { brand } from './catalog'
+import { useSite, useBrand } from './siteContent'
 import { useCatalog } from './catalogStore'
 import type { Key } from './i18n'
 import { useLang } from './i18n'
@@ -16,12 +16,13 @@ const chapters: { t: Key; p: Key; img: string }[] = [
 
 export default function Story() {
   const { getItem } = useCatalog()
-  const { t, to } = useLang()
+  const { lang, t, to } = useLang()
+  const copy = useSite()[lang]
   return <>
     <section className="t-story-hero">
       <p className="t-eyebrow">{t('story')}</p>
-      <h1>{t('storyHero')}</h1>
-      <p className="t-story-intro">{t('storyIntro')}</p>
+      <h1>{copy.storyHero || t('storyHero')}</h1>
+      <p className="t-story-intro">{copy.storyIntro || t('storyIntro')}</p>
     </section>
     <ol className="t-chapters">{chapters.map((c, k) => <li key={c.t} className="t-chapter">
       <span className="t-chapter-num" aria-hidden="true">{String(k + 1).padStart(2, '0')}</span>
@@ -97,6 +98,7 @@ export function MadeInPalestine() {
 }
 
 export function InstagramStrip() {
+  const brand = useBrand()
   const { items } = useCatalog()
   const { t } = useLang()
   const tiles = items.filter(i => i.kind !== 'package').slice(0, 6)

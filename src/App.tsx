@@ -13,6 +13,8 @@ const Refill = lazy(() => import('./thetia/Refill'))
 const Story = lazy(() => import('./thetia/Story'))
 const Contact = lazy(() => import('./thetia/Contact'))
 const Account = lazy(() => import('./thetia/Account'))
+const AdminTeam = lazy(() => import('./admin/AdminTeam'))
+const AdminContent = lazy(() => import('./admin/SiteEditor'))
 const AdminLayout = lazy(() => import('./admin/AdminLayout'))
 const AdminLogin = lazy(() => import('./admin/AdminLogin'))
 const AdminPage = lazy(() => import('./admin/AdminPage'))
@@ -67,8 +69,8 @@ const adminPages = <>
   <Route path="orders/:orderId" element={<AdminOrderDetail />} />
   <Route path="reports" element={<AdminAnalytics mode="reports" />} />
   <Route path="experience" element={<AdminExperience />} />
-  <Route path="content" element={<AdminPage section="content" />} />
-  <Route path="team" element={<AdminPage section="team" />} />
+  <Route path="content" element={<AdminContent />} />
+  <Route path="team" element={<AdminTeam />} />
   <Route path="*" element={<AdminPage section="missing" />} />
 </>
 

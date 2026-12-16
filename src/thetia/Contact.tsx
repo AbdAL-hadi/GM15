@@ -2,12 +2,14 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Instagram, Mail, MapPin, Phone, Music2 } from 'lucide-react'
-import { brand } from './catalog'
+import { useSite, useBrand } from './siteContent'
 import { useLang } from './i18n'
 
 /* Laid out like THETIA's own contact page: the map on one side, the store's details on the other. */
 export default function Contact() {
-  const { t, to, pick } = useLang()
+  const brand = useBrand()
+  const { lang, t, to, pick } = useLang()
+  const copy = useSite()[lang]
   const [name, setName] = useState('')
   const [from, setFrom] = useState('')
   const [msg, setMsg] = useState('')
@@ -38,7 +40,7 @@ export default function Contact() {
             <a href={brand.tiktok.url} target="_blank" rel="noreferrer" aria-label="TikTok"><Music2 size={18} /></a>
           </dd></div>
         </dl>
-        <p className="t-contact-text">{t('contactText')}</p>
+        <p className="t-contact-text">{copy.contactText || t('contactText')}</p>
       </div>
     </section>
     <section className="t-section t-contact-form-wrap">

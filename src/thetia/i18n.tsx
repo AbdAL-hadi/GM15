@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom'
    Every string is written by hand for each language; nothing is machine translated. */
 export type Lang = 'ar' | 'en'
 
-const dict = {
+export const dict = {
   // nav + chrome
   home: ['الرئيسية', 'Home'],
   shop: ['المتجر', 'Shop'],

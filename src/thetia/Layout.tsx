@@ -1,9 +1,10 @@
+import { SiteContext, useBrand, useSite, useStorefront } from './siteContent'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useMoney, currencies, currencyLabel } from './currency'
 import type { Currency } from './currency'
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { Heart, Instagram, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
-import { LOGO, brand } from './catalog'
+import { LOGO } from './catalog'
 import { useCatalog } from './catalogStore'
 import { catalogSource } from './catalogApi'
 import { useInventory } from './inventoryStore'
@@ -100,6 +101,8 @@ function Header({ menu, setMenu, isHome }: { menu: boolean; setMenu: (v: boolean
 }
 
 function Shell() {
+  const brand = useBrand()
+  const site = useSite()
   const [menu, setMenu] = useState(false)
   const { pathname, hash } = useLocation()
   const navigationType = useNavigationType()
@@ -121,6 +124,7 @@ function Shell() {
   }, [pathname, hash])
   useEffect(() => { document.title = lang === 'en' ? 'THETIA · Perfumes' : 'THETIA · عطور' }, [lang])
   return <div className={`t-site is-${lang}`} dir={dir} lang={lang}>
+    {site[lang].announcement && <div className="t-site-notice">{site[lang].announcement}</div>}
     <Header menu={menu} setMenu={setMenu} isHome={pathname === '/' || /^\/en\/?$/i.test(pathname)} />
     <main className="t-main">{catalog.status === 'loading' ? <p className="t-section" role="status">{t('loading')}</p> : catalog.status === 'error' && !catalog.stale ? <section className="t-section" role="alert"><p>{lang === 'en' ? 'Could not load products from the server.' : 'تعذّر تحميل المنتجات من الخادم.'}</p><button className="t-btn" type="button" onClick={() => void catalog.retry()}>{lang === 'en' ? 'Retry' : 'إعادة المحاولة'}</button></section> : <>{catalog.stale && <p className="t-section" role="alert">{lang === 'en' ? 'Showing previously loaded products. Data may be outdated.' : 'تُعرض بيانات سبق تحميلها وقد تكون قديمة.'} <button type="button" onClick={() => void catalog.retry()}>{lang === 'en' ? 'Retry' : 'إعادة المحاولة'}</button></p>}{catalogSource === 'api' && catalog.status === 'ready' && catalog.items.length === 0 && <p className="t-section" role="status">{lang === 'en' ? 'No published products are available on the server yet.' : 'لا توجد منتجات منشورة على الخادم بعد.'}</p>}<Outlet /></>}</main>
     <footer className={showChristmasFooter ? 't-footer t-footer-christmas' : 't-footer'}>
@@ -140,5 +144,6 @@ function Shell() {
 }
 
 export default function Layout() {
-  return <BagProvider><WishProvider><Shell /></WishProvider></BagProvider>
+  const site = useStorefront()
+  return <SiteContext.Provider value={site}><BagProvider><WishProvider><Shell /></WishProvider></BagProvider></SiteContext.Provider>
 }

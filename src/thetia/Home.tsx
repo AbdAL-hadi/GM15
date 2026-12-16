@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useSite } from './siteContent'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 import { bestSellers, kinds } from './catalog'
@@ -15,31 +16,37 @@ import './homeHero.css'
 
 export default function Home() {
   const { t, to } = useLang()
-  return <>
-    <HomeSnow />
-    <BrandVideoHero />
-    <Categories />
-    <BestSellers />
-    <WinterEdition />
-    <section className="t-section t-wheel-section" id="notes-wheel">
+  const site = useSite()
+  const content = {
+    hero: <BrandVideoHero key={JSON.stringify([site.image, site.video])} />,
+    categories: <Categories />,
+    best: <BestSellers />,
+    winter: <WinterEdition />,
+    wheel: <section className="t-section t-wheel-section" id="notes-wheel">
       <h2 className="t-h2">{t('wheelTitle')}</h2>
       <p className="t-lead">{t('wheelLead')}</p>
       <NotesWheel />
-    </section>
-    <RefillWall />
-    <AdventGift />
-    <MadeInPalestine />
-    <InstagramStrip />
-    <section className="t-quiz-band">
+    </section>,
+    refill: <RefillWall />,
+    advent: <AdventGift />,
+    origin: <MadeInPalestine />,
+    instagram: <InstagramStrip />,
+    quiz: <section className="t-quiz-band">
       <h2>{t('quizBandTitle')}</h2>
       <p>{t('quizBandText')}</p>
       <Link to={to('/choose')} className="t-btn">{t('start')}</Link>
-    </section>
+    </section>,
+  }
+  return <>
+    <HomeSnow />
+    {site.order.filter(id => !site.hidden.includes(id)).map(id => <Fragment key={id}>{content[id]}</Fragment>)}
   </>
 }
 
 function BrandVideoHero() {
-  const { t } = useLang()
+  const { t, lang, to } = useLang()
+  const site = useSite()
+  const copy = site[lang]
   const video = useRef<HTMLVideoElement>(null)
   const banner = useRef<HTMLImageElement>(null)
   const [playback, setPlayback] = useState<'paused' | 'playing' | 'ended'>('paused')
@@ -95,7 +102,8 @@ function BrandVideoHero() {
   return <section className="t-brand-video" aria-label={t('heroVideo')}>
     <video
       ref={video}
-      src="/brand/frontv.mp4"
+      src={site.video}
+      onError={() => setSelectedMedia('image')}
       width={640}
       height={360}
       muted={muted}
@@ -115,13 +123,17 @@ function BrandVideoHero() {
     <img
       ref={banner}
       className={showBanner ? 't-brand-video-banner is-visible' : 't-brand-video-banner'}
-      src="/brand/hero-wide.png"
+      src={site.image}
       width={1774}
       height={887}
       decoding="async"
       alt={t('heroVideoBanner')}
       aria-hidden={!showBanner}
     />
+    {(copy.headline || copy.button) && <div className="t-site-caption">
+      {copy.headline && <strong>{copy.headline}</strong>}
+      {copy.button && <Link className="t-btn" to={to(site.target)}>{copy.button}</Link>}
+    </div>}
     <div className="t-brand-media-switch" role="group" aria-label={t('heroMediaControls')}>
       <button type="button" aria-label={t('heroMediaVideo')} title={t('heroMediaVideo')} aria-pressed={!showBanner} onClick={selectVideo} />
       <button type="button" aria-label={t('heroMediaImage')} title={t('heroMediaImage')} aria-pressed={showBanner} disabled={!bannerReady} onClick={selectImage} />
