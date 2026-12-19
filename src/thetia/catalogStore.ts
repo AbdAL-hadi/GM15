@@ -82,17 +82,30 @@ export const useProducts = () => {
 export const useAdminCatalogState = () => useApiAdminCatalog()
 export const published = (rows: ManagedProduct[]) => rows.filter(x => x.status === 'published' && x.data && x.gallery.some(p => p.primary) && x.variants.some(v => v.enabled) && !validateVariants(x.variants))
 const toItem = (row: ManagedProduct): Item => ({ ...row.data!, name: row.name, nameEn: row.nameEn, description: row.description, descriptionEn: row.descriptionEn, tagline: row.taglineEn, taglineAr: row.taglineAr, storyAr: row.storyAr, storyEn: row.storyEn, scentNotes: row.scentNotes, ...scentNotesToLegacy(row.scentNotes), kind: row.kind, image: photoUrl(row.gallery.find(p => p.primary)!) || row.data!.image, sizes: toSizes(row.variants), variants: row.variants, gallery: row.gallery.map(p => ({ ...p, url: photoUrl(p) })).filter(p => p.url) })
+/* Front-end-only products: new arrivals (catalog.ts `newArrivals`, e.g. Misk) live in the site's code, not in the
+   database, so the live site adds them to whatever the API returns. If the database later gets a product with the
+   same slug, the database version wins. Cached per API snapshot so React sees a stable list. */
+const frontEndRows = seed().filter(row => newArrivals.includes(row.slug))
+let frontEndCache: { from: ManagedProduct[]; to: ManagedProduct[] } | null = null
+const withFrontEndProducts = (rows: ManagedProduct[]): ManagedProduct[] => {
+  if (frontEndCache?.from === rows) return frontEndCache.to
+  const extra = frontEndRows.filter(row => !rows.some(x => x.slug === row.slug))
+  const to = extra.length ? [...extra, ...rows] : rows
+  frontEndCache = { from: rows, to }
+  return to
+}
+
 export const useCatalog = () => {
   const localRows = useSyncExternalStore(subscribe, getLocalProducts, getLocalProducts)
   const api = useApiPublicCatalog()
-  const rows = catalogSource === 'api' ? api.rows : localRows
+  const rows = catalogSource === 'api' ? withFrontEndProducts(api.rows) : localRows
   return useMemo(() => {
     const items = published(rows).map(toItem)
     return { items, perfumes: items.filter(x => x.kind === 'perfume'), getItem: (slug: string) => items.find(x => x.slug === slug), status: catalogSource === 'api' ? api.status : 'ready' as const, error: catalogSource === 'api' ? api.error : null, stale: catalogSource === 'api' ? api.stale : false, retry: publicCatalogStore.refresh }
   }, [rows, api.status, api.error, api.stale])
 }
 export const currentItem = (slug: string) => {
-  const row = published(catalogSource === 'api' ? publicCatalogStore.getSnapshot().rows : snapshot).find(x => x.slug === slug)
+  const row = published(catalogSource === 'api' ? withFrontEndProducts(publicCatalogStore.getSnapshot().rows) : snapshot).find(x => x.slug === slug)
   return row ? toItem(row) : undefined
 }
 
